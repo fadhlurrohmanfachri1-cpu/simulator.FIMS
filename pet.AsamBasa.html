@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚗️ Simulator Asam-Basa & pH</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c2461, #1e3799);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        /* NAVIGASI */
+        .navbar {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4fc3f7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        .nav-menu li a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-menu li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-menu li a.active {
+            background-color: rgba(79, 195, 247, 0.3);
+            border: 1px solid #4fc3f7;
+        }
+        
+        /* KONTEN UTAMA */
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        /* HALAMAN */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+        
+        .page-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: #4fc3f7;
+        }
+        
+        /* MODE SELECTOR */
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            min-width: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(79, 195, 247, 0.1);
+            border-color: #4fc3f7;
+        }
+        
+        .mode-btn.active {
+            background: rgba(79, 195, 247, 0.2);
+            border-color: #4fc3f7;
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.3);
+        }
+        
+        /* LABORATORIUM */
+        .lab-container {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .lab-bench {
+            background-color: #2c3e50;
+            border-radius: 10px;
+            padding: 30px;
+            min-height: 400px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        /* GELAS KIMIA */
+        .beaker-container {
+            text-align: center;
+        }
+        
+        .beaker {
+            width: 180px;
+            height: 280px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 50%, #f0f8ff 50%, #f0f8ff 100%);
+            border: 8px solid #4682B4;
+            border-bottom: 15px solid #4682B4;
+            border-radius: 20px 20px 60px 60px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 15px;
+        }
+        
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 50%;
+            transition: all 1s ease;
+            border-radius: 0 0 50px 50px;
+        }
+        
+        .beaker-label {
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        /* pH METER */
+        .ph-meter-container {
+            text-align: center;
+        }
+        
+        .ph-meter {
+            width: 50px;
+            height: 250px;
+            background-color: #333;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #666;
+            margin-bottom: 15px;
+        }
+        
+        .ph-scale {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, 
+                #ff0000 0%,     /* pH 0 */
+                #ff3300 8.33%,
+                #ff6600 16.66%,
+                #ff9900 25%,
+                #ffcc00 33.33%,
+                #ffff00 41.66%,
+                #ccff00 50%,
+                #99ff00 58.33%,
+                #66ff00 66.66%,
+                #33ff00 75%,
+                #00ff00 83.33%,
+                #00cc00 91.66%,
+                #009900 100%   /* pH 14 */
+            );
+            opacity: 0.7;
+        }
+        
+        .ph-needle {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background-color: #000;
+            z-index: 10;
+            transition: transform 0.5s ease;
+            transform-origin: left center;
+        }
+        
+        .ph-display {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 10px;
+            border: 2px solid #333;
+        }
+        
+        /* CONTROL PANEL */
+        .control-panel {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .control-group {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #4fc3f7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* SOLUTIONS PANEL (MODE Pilih Larutan) */
+        .solutions-panel {
+            display: none;
+        }
+        
+        .solutions-panel.active {
+            display: block;
+        }
+        
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        
+        .solution-item {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .solution-item:hover {
+            background-color: rgba(79, 195, 247, 0.1);
+            border-color: #4fc3f7;
+        }
+        
+        .solution-item.active {
+            background-color: rgba(79, 195, 247, 0.2);
+            border-color: #4fc3f7;
+            box-shadow: 0 0 10px rgba(79, 195, 247, 0.3);
+        }
+        
+        .solution-ph {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4fc3f7;
+            margin: 5px 0;
+        }
+        
+        .solution-name {
+            font-weight: 500;
+        }
+        
+        /* PH SLIDER PANEL (MODE Atur pH) */
+        .ph-slider-panel {
+            display: none;
+        }
+        
+        .ph-slider-panel.active {
+            display: block;
+        }
+        
+        .slider-container {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #4a4a4a;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4fc3f7;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .value-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .current-value {
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        
+        /* MYSTERY PANEL (MODE Misteri) */
+        .mystery-panel {
+            display: none;
+        }
+        
+        .mystery-panel.active {
+            display: block;
+        }
+        
+        .mystery-info {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .mystery-challenge {
+            background-color: rgba(255, 152, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        /* INDIKATOR */
+        .indicators-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .indicator-item {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .indicator-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .indicator-item.active {
+            border-color: #4fc3f7;
+            background-color: rgba(79, 195, 247, 0.1);
+        }
+        
+        .indicator-color {
+            width: 100%;
+            height: 30px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .indicator-range {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        /* PH GUESSING (MODE Misteri) */
+        .ph-guessing {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .guess-inputs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .guess-inputs input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 2px solid #4fc3f7;
+            background-color: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1.2rem;
+            width: 80px;
+            text-align: center;
+        }
+        
+        .guess-button {
+            padding: 10px 20px;
+            background: linear-gradient(to right, #4fc3f7, #2196f3);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .guess-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        .guess-result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+        
+        .guess-result.correct {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 2px solid #4CAF50;
+            display: block;
+        }
+        
+        .guess-result.incorrect {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+            border: 2px solid #F44336;
+            display: block;
+        }
+        
+        .hint-box {
+            background-color: rgba(255, 193, 7, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #FFC107;
+        }
+        
+        /* INFORMASI */
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .info-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        
+        .info-unit {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        /* BUTTONS */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 176, 155, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #8e2de2, #4a00e0);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.4);
+        }
+        
+        .btn-stop {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+        }
+        
+        .btn-stop:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+        }
+        
+        /* STATUS BAR */
+        .status-bar {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .status-message {
+            font-size: 1rem;
+        }
+        
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .nav-menu {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .mode-btn {
+                min-width: 100%;
+            }
+            
+            .lab-bench {
+                flex-direction: column;
+            }
+            
+            .guess-inputs {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .guess-inputs input {
+                width: 100%;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGASI -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">⚗️ Simulator Asam-Basa</div>
+            <ul class="nav-menu">
+                <li><a href="#simulasi" id="nav-simulasi" class="active">
+                    <span>🧪</span> Simulasi pH
+                </a></li>
+                <li><a href="#konsep" id="nav-konsep">
+                    <span>📚</span> Konsep
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- KONTEN UTAMA -->
+    <div class="container">
+        <!-- HALAMAN SIMULASI -->
+        <div id="simulasi" class="page active">
+            <div class="page-header">
+                <h1>🧪 Simulator Asam-Basa & pH</h1>
+                <p>3 Mode berbeda untuk belajar tentang pH dan indikator</p>
+            </div>
+            
+            <!-- MODE SELECTOR -->
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="solution">
+                    <span>🧴</span> Mode Pilih Larutan
+                </button>
+                <button class="mode-btn" data-mode="ph">
+                    <span>🎚️</span> Mode Atur pH
+                </button>
+                <button class="mode-btn" data-mode="mystery">
+                    <span>🔍</span> Mode Misteri
+                </button>
+            </div>
+            
+            <!-- LABORATORIUM -->
+            <div class="lab-container">
+                <div class="lab-bench">
+                    <!-- GELAS KIMIA -->
+                    <div class="beaker-container">
+                        <div class="beaker" id="beaker">
+                            <div class="liquid" id="liquid"></div>
+                        </div>
+                        <div class="beaker-label" id="beakerLabel">
+                            Larutan: Air
+                        </div>
+                    </div>
+                    
+                    <!-- pH METER -->
+                    <div class="ph-meter-container">
+                        <div class="ph-meter">
+                            <div class="ph-scale"></div>
+                            <div class="ph-needle" id="phNeedle"></div>
+                        </div>
+                        <div class="ph-display" id="phDisplay">
+                            pH = 7.0
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CONTROL PANEL -->
+            <div class="control-panel">
+                <!-- MODE PILIH LARUTAN -->
+                <div class="solutions-panel active" id="solutionsPanel">
+                    <div class="control-group">
+                        <h2>🧴 Pilih Larutan</h2>
+                        <p>Pilih larutan dari daftar untuk melihat pH dan warnanya:</p>
+                        
+                        <div class="solutions-grid" id="solutionsGrid">
+                            <!-- Larutan akan diisi JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- MODE ATUR pH -->
+                <div class="ph-slider-panel" id="phSliderPanel">
+                    <div class="control-group">
+                        <h2>🎚️ Atur pH Manual</h2>
+                        <p>Atur pH secara manual dari 0-14:</p>
+                        
+                        <div class="slider-container">
+                            <label for="phManualSlider">pH Larutan:</label>
+                            <input type="range" id="phManualSlider" min="0" max="14" value="7" step="0.1">
+                            <div class="value-display">
+                                <span>0 (Asam Kuat)</span>
+                                <span class="current-value" id="phManualValue">7.0</span>
+                                <span>14 (Basa Kuat)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button id="btnRandomPh" class="btn-secondary">
+                                <span>🎲</span> pH Acak
+                            </button>
+                            <button id="btnResetPh" class="btn-stop">
+                                <span>🔄</span> Reset ke 7
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- MODE MISTERI -->
+                <div class="mystery-panel" id="mysteryPanel">
+                    <div class="control-group">
+                        <h2>🔍 Mode Misteri</h2>
+                        
+                        <div class="mystery-info">
+                            <p><strong>🔬 Tantangan:</strong> Tentukan pH larutan misteri dengan menggunakan indikator!</p>
+                            <p><strong>🎯 Cara bermain:</strong> Gunakan indikator berbeda untuk mempersempit rentang pH, lalu tebak nilai pH-nya!</p>
+                        </div>
+                        
+                        <div class="mystery-challenge" id="mysteryChallenge">
+                            <p><strong>Larutan Misteri:</strong> <span id="mysteryName">Loading...</span></p>
+                            <p><strong>Petunjuk:</strong> pH antara <span id="mysteryRange">0-14</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- INDIKATOR (SEMUA MODE) -->
+                <div class="control-group">
+                    <h2>🎨 Indikator pH</h2>
+                    <p>Pilih indikator untuk melihat perubahan warna pada larutan:</p>
+                    
+                    <div class="indicators-container" id="indicatorsContainer">
+                        <!-- Indikator akan diisi JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- TEBAK pH (HANYA MODE MISTERI) -->
+                <div class="ph-guessing" id="phGuessing">
+                    <h3>🎯 Tebak pH Larutan Misteri</h3>
+                    
+                    <div class="guess-inputs">
+                        <span>Tebak pH:</span>
+                        <input type="number" id="guessInput" min="0" max="14" step="0.1" value="7.0">
+                        <button class="guess-button" id="btnGuess">
+                            Cek Jawaban
+                        </button>
+                    </div>
+                    
+                    <div class="guess-result" id="guessResult"></div>
+                    
+                    <div class="hint-box" id="hintBox">
+                        <p><strong>💡 Tips:</strong> Gunakan semua indikator untuk mendapatkan petunjuk lebih akurat!</p>
+                        <p id="currentHints">Belum ada petunjuk</p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button id="btnNewMystery" class="btn-primary">
+                            <span>🔄</span> Larutan Misteri Baru
+                        </button>
+                        <button id="btnRevealAnswer" class="btn-stop">
+                            <span>👁️</span> Lihat Jawaban
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- INFORMASI LARUTAN -->
+                <div class="control-group">
+                    <h2>📊 Informasi Larutan</h2>
+                    
+                    <div class="info-panel">
+                        <div class="info-box">
+                            <div class="info-label">pH</div>
+                            <div class="info-value" id="infoPh">7.0</div>
+                            <div class="info-unit">skala</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Kekuatan</div>
+                            <div class="info-value" id="infoStrength">Netral</div>
+                            <div class="info-unit"></div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">[H⁺]</div>
+                            <div class="info-value" id="infoHplus">1.0×10⁻⁷</div>
+                            <div class="info-unit">mol/L</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">[OH⁻]</div>
+                            <div class="info-value" id="infoOHminus">1.0×10⁻⁷</div>
+                            <div class="info-unit">mol/L</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="status-bar">
+                <div class="status-message" id="statusMessage">
+                    🎯 Pilih mode di atas untuk mulai bereksperimen!
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN KONSEP -->
+        <div id="konsep" class="page">
+            <div class="page-header">
+                <h1>📚 Konsep Asam-Basa & pH</h1>
+                <p>Pelajari teori kimia asam-basa dan indikator pH</p>
+            </div>
+            
+            <div class="control-panel">
+                <div class="control-group">
+                    <h2>⚗️ Apa itu Asam dan Basa?</h2>
+                    <p><strong>Asam</strong> adalah zat yang mendonorkan proton (H⁺) dalam larutan air.</p>
+                    <p><strong>Basa</strong> adalah zat yang menerima proton (H⁺) dalam larutan air.</p>
+                    
+                    <div class="info-panel">
+                        <div class="info-box">
+                            <div class="info-label">pH &lt; 7</div>
+                            <div class="info-value">Asam</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">pH = 7</div>
+                            <div class="info-value">Netral</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">pH &gt; 7</div>
+                            <div class="info-value">Basa</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h2>🎨 Indikator pH</h2>
+                    <p>Indikator adalah zat yang berubah warna tergantung pH larutan:</p>
+                    
+                    <div class="indicators-container">
+                        <div class="indicator-item">
+                            <div class="indicator-color" style="background: linear-gradient(to right, #ff0000, #ff9900, #ffff00, #00ff00, #0000ff, #660099);"></div>
+                            <div>Universal</div>
+                            <div class="indicator-range">pH 0-14</div>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="indicator-color" style="background: linear-gradient(to right, #ffffff, #ffccff, #ff00ff);"></div>
+                            <div>Fenolftalein</div>
+                            <div class="indicator-range">pH 8.2-10</div>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="indicator-color" style="background: linear-gradient(to right, #ff0000, #ff6600, #ffff00);"></div>
+                            <div>Metil Oranye</div>
+                            <div class="indicator-range">pH 3.1-4.4</div>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="indicator-color" style="background: linear-gradient(to right, #ffff00, #cccc00, #00cc00, #0000ff);"></div>
+                            <div>Bromtimol Biru</div>
+                            <div class="indicator-range">pH 6.0-7.6</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h2>🔍 Cara Menggunakan Indikator</h2>
+                    <ol>
+                        <li>Pilih indikator yang sesuai dengan rentang pH yang diinginkan</li>
+                        <li>Tambahkan beberapa tetes indikator ke larutan</li>
+                        <li>Perhatikan perubahan warna</li>
+                        <li>Bandingkan dengan bagan warna indikator</li>
+                        <li>Gunakan indikator berbeda untuk mendapatkan hasil lebih akurat</li>
+                    </ol>
+                </div>
+                
+                <div class="control-group">
+                    <h2>🧪 Contoh Larutan Sehari-hari</h2>
+                    <div class="info-panel">
+                        <div class="info-box">
+                            <div class="info-label">Air Aki</div>
+                            <div class="info-value">pH ~0-1</div>
+                            <div class="info-unit">Asam Kuat</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Cuka</div>
+                            <div class="info-value">pH ~3</div>
+                            <div class="info-unit">Asam Lemah</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Air Murni</div>
+                            <div class="info-value">pH 7</div>
+                            <div class="info-unit">Netral</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Sabun</div>
+                            <div class="info-value">pH ~9-10</div>
+                            <div class="info-unit">Basa Lemah</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Simulator Asam-Basa & pH &copy; 2024 | Mode Misteri - Tebak pH dengan indikator!</p>
+    </footer>
+
+    <script>
+        // ====================
+        // STATE GLOBAL
+        // ====================
+        const STATE = {
+            // Current mode
+            currentMode: 'solution', // 'solution', 'ph', 'mystery'
+            
+            // Current pH and indicator
+            currentPh: 7.0,
+            currentIndicator: 'universal',
+            currentSolution: null,
+            
+            // Mystery mode
+            mysteryPh: null,
+            mysterySolution: null,
+            usedIndicators: [],
+            hints: [],
+            mysterySolved: false
+        };
+
+        // ====================
+        // DATA LARUTAN
+        // ====================
+        const SOLUTIONS = [
+            { id: 'hcl', name: 'Asam Klorida (HCl)', ph: 1.0, strength: 'Asam Kuat', color: '#ff0000' },
+            { id: 'vinegar', name: 'Cuka', ph: 3.0, strength: 'Asam Lemah', color: '#ff6600' },
+            { id: 'cola', name: 'Minuman Cola', ph: 2.5, strength: 'Asam Lemah', color: '#8B4513' },
+            { id: 'lemon', name: 'Jus Lemon', ph: 2.0, strength: 'Asam Lemah', color: '#FFD700' },
+            { id: 'water', name: 'Air Murni', ph: 7.0, strength: 'Netral', color: '#87CEEB' },
+            { id: 'blood', name: 'Darah Manusia', ph: 7.4, strength: 'Netral Lemah Basa', color: '#8B0000' },
+            { id: 'baking_soda', name: 'Baking Soda', ph: 8.3, strength: 'Basa Lemah', color: '#F5F5DC' },
+            { id: 'soap', name: 'Sabun', ph: 9.5, strength: 'Basa Lemah', color: '#ADD8E6' },
+            { id: 'ammonia', name: 'Amonia', ph: 11.5, strength: 'Basa Kuat', color: '#00FFFF' },
+            { id: 'bleach', name: 'Pemutih', ph: 12.5, strength: 'Basa Kuat', color: '#FFFFE0' }
+        ];
+
+        // ====================
+        // DATA INDIKATOR
+        // ====================
+        const INDICATORS = [
+            {
+                id: 'universal',
+                name: 'Indikator Universal',
+                colors: [
+                    { ph: 0, color: '#ff0000' },
+                    { ph: 3, color: '#ff9900' },
+                    { ph: 6, color: '#ffff00' },
+                    { ph: 7, color: '#00ff00' },
+                    { ph: 8, color: '#00cc00' },
+                    { ph: 11, color: '#0000ff' },
+                    { ph: 14, color: '#660099' }
+                ],
+                range: 'pH 0-14',
+                transition: 'Merah → Jingga → Kuning → Hijau → Biru → Ungu'
+            },
+            {
+                id: 'phenolphthalein',
+                name: 'Fenolftalein',
+                colors: [
+                    { ph: 0, color: '#ffffff' },
+                    { ph: 8.2, color: '#ffffff' },
+                    { ph: 8.3, color: '#ffccff' },
+                    { ph: 10, color: '#ff66ff' },
+                    { ph: 14, color: '#ff00ff' }
+                ],
+                range: 'pH 8.2-10.0',
+                transition: 'Tak berwarna → Merah muda'
+            },
+            {
+                id: 'methyl_orange',
+                name: 'Metil Oranye',
+                colors: [
+                    { ph: 0, color: '#ff0000' },
+                    { ph: 3.1, color: '#ff0000' },
+                    { ph: 3.2, color: '#ff6600' },
+                    { ph: 4.4, color: '#ffff00' },
+                    { ph: 14, color: '#ffff00' }
+                ],
+                range: 'pH 3.1-4.4',
+                transition: 'Merah → Jingga → Kuning'
+            },
+            {
+                id: 'bromothymol_blue',
+                name: 'Bromtimol Biru',
+                colors: [
+                    { ph: 0, color: '#ffff00' },
+                    { ph: 6, color: '#ffff00' },
+                    { ph: 6.1, color: '#cccc00' },
+                    { ph: 7.6, color: '#00cc00' },
+                    { ph: 14, color: '#0000ff' }
+                ],
+                range: 'pH 6.0-7.6',
+                transition: 'Kuning → Hijau → Biru'
+            },
+            {
+                id: 'litmus',
+                name: 'Lakmus',
+                colors: [
+                    { ph: 0, color: '#ff0000' },
+                    { ph: 4.5, color: '#ff0000' },
+                    { ph: 8.3, color: '#0000ff' },
+                    { ph: 14, color: '#0000ff' }
+                ],
+                range: 'pH 4.5-8.3',
+                transition: 'Merah → Biru'
+            }
+        ];
+
+        // ====================
+        // ELEMEN DOM
+        // ====================
+        // Mode selector
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        
+        // Panels
+        const solutionsPanel = document.getElementById('solutionsPanel');
+        const phSliderPanel = document.getElementById('phSliderPanel');
+        const mysteryPanel = document.getElementById('mysteryPanel');
+        const phGuessing = document.getElementById('phGuessing');
+        
+        // Lab elements
+        const liquid = document.getElementById('liquid');
+        const beakerLabel = document.getElementById('beakerLabel');
+        const phNeedle = document.getElementById('phNeedle');
+        const phDisplay = document.getElementById('phDisplay');
+        
+        // Controls
+        const phManualSlider = document.getElementById('phManualSlider');
+        const phManualValue = document.getElementById('phManualValue');
+        const guessInput = document.getElementById('guessInput');
+        const btnGuess = document.getElementById('btnGuess');
+        const guessResult = document.getElementById('guessResult');
+        const hintBox = document.getElementById('currentHints');
+        
+        // Buttons
+        const btnRandomPh = document.getElementById('btnRandomPh');
+        const btnResetPh = document.getElementById('btnResetPh');
+        const btnNewMystery = document.getElementById('btnNewMystery');
+        const btnRevealAnswer = document.getElementById('btnRevealAnswer');
+        
+        // Info displays
+        const infoPh = document.getElementById('infoPh');
+        const infoStrength = document.getElementById('infoStrength');
+        const infoHplus = document.getElementById('infoHplus');
+        const infoOHminus = document.getElementById('infoOHminus');
+        
+        // Mystery elements
+        const mysteryName = document.getElementById('mysteryName');
+        const mysteryRange = document.getElementById('mysteryRange');
+        const mysteryChallenge = document.getElementById('mysteryChallenge');
+        
+        // Status
+        const statusMessage = document.getElementById('statusMessage');
+
+        // ====================
+        // FUNGSI UTILITAS
+        // ====================
+        function getColorForPh(ph, indicatorId = 'universal') {
+            const indicator = INDICATORS.find(ind => ind.id === indicatorId);
+            if (!indicator) return '#ffffff';
+            
+            const colors = indicator.colors;
+            
+            // Find the two closest pH points
+            let lower = colors[0];
+            let upper = colors[colors.length - 1];
+            
+            for (let i = 0; i < colors.length - 1; i++) {
+                if (ph >= colors[i].ph && ph <= colors[i + 1].ph) {
+                    lower = colors[i];
+                    upper = colors[i + 1];
+                    break;
+                }
+            }
+            
+            // Interpolate between colors
+            const range = upper.ph - lower.ph;
+            const fraction = range === 0 ? 0 : (ph - lower.ph) / range;
+            
+            return interpolateColor(lower.color, upper.color, fraction);
+        }
+
+        function interpolateColor(color1, color2, fraction) {
+            const r1 = parseInt(color1.substring(1, 3), 16);
+            const g1 = parseInt(color1.substring(3, 5), 16);
+            const b1 = parseInt(color1.substring(5, 7), 16);
+            
+            const r2 = parseInt(color2.substring(1, 3), 16);
+            const g2 = parseInt(color2.substring(3, 5), 16);
+            const b2 = parseInt(color2.substring(5, 7), 16);
+            
+            const r = Math.round(r1 + (r2 - r1) * fraction);
+            const g = Math.round(g1 + (g2 - g1) * fraction);
+            const b = Math.round(b1 + (b2 - b1) * fraction);
+            
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function getStrengthFromPh(ph) {
+            if (ph < 3) return 'Asam Kuat';
+            if (ph < 6.5) return 'Asam Lemah';
+            if (ph === 7) return 'Netral';
+            if (ph <= 8.5) return 'Basa Sangat Lemah';
+            if (ph <= 11) return 'Basa Lemah';
+            return 'Basa Kuat';
+        }
+
+        function getHplusFromPh(ph) {
+            const concentration = Math.pow(10, -ph);
+            if (concentration >= 0.01) {
+                return concentration.toFixed(3);
+            } else {
+                return `1.0×10⁻${ph.toFixed(0)}`;
+            }
+        }
+
+        function getOHminusFromPh(ph) {
+            const poh = 14 - ph;
+            const concentration = Math.pow(10, -poh);
+            if (concentration >= 0.01) {
+                return concentration.toFixed(3);
+            } else {
+                return `1.0×10⁻${poh.toFixed(0)}`;
+            }
+        }
+
+        // ====================
+        // INISIALISASI
+        // ====================
+        function init() {
+            initModeSelector();
+            initSolutions();
+            initIndicators();
+            initControls();
+            initMysteryMode();
+            
+            // Set initial state
+            setMode('solution');
+            loadSolution('water');
+            updateDisplay();
+            
+            statusMessage.textContent = '🎯 Pilih larutan dari daftar untuk mulai bereksperimen!';
+        }
+
+        function initModeSelector() {
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.dataset.mode;
+                    setMode(mode);
+                });
+            });
+        }
+
+        function initSolutions() {
+            const solutionsGrid = document.getElementById('solutionsGrid');
+            solutionsGrid.innerHTML = '';
+            
+            SOLUTIONS.forEach(solution => {
+                const item = document.createElement('div');
+                item.className = 'solution-item';
+                item.dataset.id = solution.id;
+                
+                // Create color preview based on universal indicator
+                const previewColor = getColorForPh(solution.ph, 'universal');
+                
+                item.innerHTML = `
+                    <div class="solution-ph">pH ${solution.ph.toFixed(1)}</div>
+                    <div class="solution-name">${solution.name}</div>
+                `;
+                
+                item.style.borderColor = previewColor;
+                
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.solution-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    loadSolution(solution.id);
+                });
+                
+                solutionsGrid.appendChild(item);
+            });
+        }
+
+        function initIndicators() {
+            const indicatorsContainer = document.getElementById('indicatorsContainer');
+            indicatorsContainer.innerHTML = '';
+            
+            INDICATORS.forEach(indicator => {
+                const item = document.createElement('div');
+                item.className = `indicator-item ${indicator.id === 'universal' ? 'active' : ''}`;
+                item.dataset.id = indicator.id;
+                
+                // Create gradient preview
+                const colors = indicator.colors;
+                let gradient = '';
+                if (colors.length >= 2) {
+                    gradient = `linear-gradient(to right, ${colors.map(c => c.color).join(', ')})`;
+                } else {
+                    gradient = colors[0].color;
+                }
+                
+                item.innerHTML = `
+                    <div class="indicator-color" style="background: ${gradient};"></div>
+                    <div>${indicator.name}</div>
+                    <div class="indicator-range">${indicator.range}</div>
+                `;
+                
+                item.addEventListener('click', () => {
+                    if (STATE.currentMode === 'mystery') {
+                        // In mystery mode, using an indicator gives a hint
+                        useIndicatorInMystery(indicator.id);
+                    } else {
+                        // In other modes, just change the indicator
+                        document.querySelectorAll('.indicator-item').forEach(i => i.classList.remove('active'));
+                        item.classList.add('active');
+                        STATE.currentIndicator = indicator.id;
+                        updateDisplay();
+                        
+                        if (STATE.currentMode === 'solution' && STATE.currentSolution) {
+                            const solution = SOLUTIONS.find(s => s.id === STATE.currentSolution);
+                            statusMessage.textContent = `🎨 Menggunakan ${indicator.name} pada ${solution.name}`;
+                        }
+                    }
+                });
+                
+                indicatorsContainer.appendChild(item);
+            });
+        }
+
+        function initControls() {
+            // pH manual slider
+            phManualSlider.addEventListener('input', () => {
+                const ph = parseFloat(phManualSlider.value);
+                STATE.currentPh = ph;
+                STATE.currentSolution = null; // Clear solution selection
+                phManualValue.textContent = ph.toFixed(1);
+                updateDisplay();
+                
+                // Update solution items to remove active state
+                document.querySelectorAll('.solution-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                statusMessage.textContent = `🎚️ pH diatur ke ${ph.toFixed(1)} (${getStrengthFromPh(ph)})`;
+            });
+
+            // Random pH button
+            btnRandomPh.addEventListener('click', () => {
+                const randomPh = (Math.random() * 14).toFixed(1);
+                STATE.currentPh = parseFloat(randomPh);
+                STATE.currentSolution = null;
+                phManualSlider.value = randomPh;
+                phManualValue.textContent = randomPh;
+                updateDisplay();
+                
+                document.querySelectorAll('.solution-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                statusMessage.textContent = `🎲 pH acak: ${randomPh} (${getStrengthFromPh(parseFloat(randomPh))})`;
+            });
+
+            // Reset pH button
+            btnResetPh.addEventListener('click', () => {
+                STATE.currentPh = 7.0;
+                STATE.currentSolution = null;
+                phManualSlider.value = 7;
+                phManualValue.textContent = '7.0';
+                updateDisplay();
+                
+                document.querySelectorAll('.solution-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                statusMessage.textContent = '🔄 pH direset ke 7.0 (Netral)';
+            });
+
+            // Guess button
+            btnGuess.addEventListener('click', checkGuess);
+            
+            // Enter key for guess input
+            guessInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    checkGuess();
+                }
+            });
+        }
+
+        function initMysteryMode() {
+            btnNewMystery.addEventListener('click', generateNewMystery);
+            btnRevealAnswer.addEventListener('click', revealAnswer);
+            
+            // Initially hide guessing interface
+            phGuessing.style.display = 'none';
+        }
+
+        // ====================
+        // MODE MANAGEMENT
+        // ====================
+        function setMode(mode) {
+            STATE.currentMode = mode;
+            
+            // Update mode buttons
+            modeButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Show/hide panels
+            solutionsPanel.classList.remove('active');
+            phSliderPanel.classList.remove('active');
+            mysteryPanel.classList.remove('active');
+            
+            switch (mode) {
+                case 'solution':
+                    solutionsPanel.classList.add('active');
+                    phGuessing.style.display = 'none';
+                    statusMessage.textContent = '🧴 Pilih larutan dari daftar untuk melihat pH dan warnanya';
+                    break;
+                    
+                case 'ph':
+                    phSliderPanel.classList.add('active');
+                    phGuessing.style.display = 'none';
+                    statusMessage.textContent = '🎚️ Atur pH secara manual dengan slider';
+                    break;
+                    
+                case 'mystery':
+                    mysteryPanel.classList.add('active');
+                    phGuessing.style.display = 'block';
+                    
+                    // Generate new mystery if not already set
+                    if (!STATE.mysteryPh) {
+                        generateNewMystery();
+                    }
+                    
+                    statusMessage.textContent = '🔍 Gunakan indikator untuk mempersempit rentang pH, lalu tebak nilai pH-nya!';
+                    break;
+            }
+            
+            updateDisplay();
+        }
+
+        // ====================
+        // SOLUTION MODE
+        // ====================
+        function loadSolution(solutionId) {
+            const solution = SOLUTIONS.find(s => s.id === solutionId);
+            if (!solution) return;
+            
+            STATE.currentSolution = solutionId;
+            STATE.currentPh = solution.ph;
+            
+            // Update slider to match solution pH
+            phManualSlider.value = solution.ph;
+            phManualValue.textContent = solution.ph.toFixed(1);
+            
+            updateDisplay();
+            
+            statusMessage.textContent = `🧪 Memuat ${solution.name} (pH ${solution.ph.toFixed(1)})`;
+        }
+
+        // ====================
+        // MYSTERY MODE
+        // ====================
+        function generateNewMystery() {
+            // Reset mystery state
+            STATE.mysterySolved = false;
+            STATE.usedIndicators = [];
+            STATE.hints = [];
+            
+            // Pick a random solution
+            const randomIndex = Math.floor(Math.random() * SOLUTIONS.length);
+            const mysterySolution = SOLUTIONS[randomIndex];
+            
+            STATE.mysteryPh = mysterySolution.ph;
+            STATE.mysterySolution = mysterySolution;
+            
+            // Reset indicators
+            document.querySelectorAll('.indicator-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Set universal indicator as active
+            const universalIndicator = document.querySelector('.indicator-item[data-id="universal"]');
+            if (universalIndicator) {
+                universalIndicator.classList.add('active');
+            }
+            STATE.currentIndicator = 'universal';
+            
+            // Update display
+            updateDisplay();
+            
+            // Update mystery info
+            mysteryName.textContent = 'Larutan X';
+            mysteryRange.textContent = '0-14';
+            mysteryChallenge.style.backgroundColor = 'rgba(255, 152, 0, 0.1)';
+            
+            // Reset guess interface
+            guessInput.value = '7.0';
+            guessResult.className = 'guess-result';
+            guessResult.style.display = 'none';
+            hintBox.textContent = 'Belum ada petunjuk. Gunakan indikator untuk mendapatkan petunjuk!';
+            
+            statusMessage.textContent = `🔍 Larutan misteri baru dibuat! Gunakan indikator untuk mencari tahu pH-nya!`;
+        }
+
+        function useIndicatorInMystery(indicatorId) {
+            if (STATE.mysterySolved) return;
+            
+            // Check if indicator already used
+            if (STATE.usedIndicators.includes(indicatorId)) {
+                statusMessage.textContent = 'ℹ️ Indikator ini sudah digunakan!';
+                return;
+            }
+            
+            // Add to used indicators
+            STATE.usedIndicators.push(indicatorId);
+            
+            // Get indicator info
+            const indicator = INDICATORS.find(ind => ind.id === indicatorId);
+            
+            // Calculate color for mystery pH
+            const color = getColorForPh(STATE.mysteryPh, indicatorId);
+            
+            // Generate hint based on indicator
+            let hint = '';
+            let rangeUpdate = '';
+            
+            switch (indicatorId) {
+                case 'universal':
+                    if (STATE.mysteryPh < 3) hint = 'Larutan sangat asam (merah tua)';
+                    else if (STATE.mysteryPh < 6) hint = 'Larutan asam (jingga/kuning)';
+                    else if (STATE.mysteryPh === 7) hint = 'Larutan netral (hijau)';
+                    else if (STATE.mysteryPh < 9) hint = 'Larutan basa lemah (hijau kebiruan)';
+                    else if (STATE.mysteryPh < 12) hint = 'Larutan basa (biru)';
+                    else hint = 'Larutan sangat basa (ungu)';
+                    rangeUpdate = '0-14';
+                    break;
+                    
+                case 'phenolphthalein':
+                    if (STATE.mysteryPh < 8.2) {
+                        hint = 'Fenolftalein tak berwarna (pH < 8.2)';
+                        rangeUpdate = '0-8.2';
+                    } else if (STATE.mysteryPh > 10) {
+                        hint = 'Fenolftalein merah muda tua (pH > 10)';
+                        rangeUpdate = '10-14';
+                    } else {
+                        hint = 'Fenolftalein merah muda (pH 8.2-10)';
+                        rangeUpdate = '8.2-10';
+                    }
+                    break;
+                    
+                case 'methyl_orange':
+                    if (STATE.mysteryPh < 3.1) {
+                        hint = 'Metil oranye merah (pH < 3.1)';
+                        rangeUpdate = '0-3.1';
+                    } else if (STATE.mysteryPh > 4.4) {
+                        hint = 'Metil oranye kuning (pH > 4.4)';
+                        rangeUpdate = '4.4-14';
+                    } else {
+                        hint = 'Metil oranye jingga (pH 3.1-4.4)';
+                        rangeUpdate = '3.1-4.4';
+                    }
+                    break;
+                    
+                case 'bromothymol_blue':
+                    if (STATE.mysteryPh < 6) {
+                        hint = 'Bromtimol biru kuning (pH < 6)';
+                        rangeUpdate = '0-6';
+                    } else if (STATE.mysteryPh > 7.6) {
+                        hint = 'Bromtimol biru biru (pH > 7.6)';
+                        rangeUpdate = '7.6-14';
+                    } else {
+                        hint = 'Bromtimol biru hijau (pH 6-7.6)';
+                        rangeUpdate = '6-7.6';
+                    }
+                    break;
+                    
+                case 'litmus':
+                    if (STATE.mysteryPh < 4.5) {
+                        hint = 'Lakmus merah (pH < 4.5)';
+                        rangeUpdate = '0-4.5';
+                    } else if (STATE.mysteryPh > 8.3) {
+                        hint = 'Lakmus biru (pH > 8.3)';
+                        rangeUpdate = '8.3-14';
+                    } else {
+                        hint = 'Lakmus bisa merah atau biru (pH 4.5-8.3)';
+                        rangeUpdate = '4.5-8.3';
+                    }
+                    break;
+            }
+            
+            // Add hint to list
+            STATE.hints.push({
+                indicator: indicator.name,
+                hint: hint,
+                color: color
+            });
+            
+            // Update hints display
+            updateHintsDisplay();
+            
+            // Update current indicator for display
+            STATE.currentIndicator = indicatorId;
+            updateDisplay();
+            
+            // Update indicator UI
+            document.querySelectorAll('.indicator-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.id === indicatorId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            statusMessage.textContent = `🔍 ${indicator.name}: ${hint}`;
+        }
+
+        function updateHintsDisplay() {
+            if (STATE.hints.length === 0) {
+                hintBox.textContent = 'Belum ada petunjuk. Gunakan indikator untuk mendapatkan petunjuk!';
+                return;
+            }
+            
+            let hintsHTML = '<strong>Petunjuk yang didapat:</strong><br>';
+            STATE.hints.forEach((h, index) => {
+                hintsHTML += `${index + 1}. ${h.indicator}: ${h.hint}<br>`;
+            });
+            
+            hintBox.innerHTML = hintsHTML;
+        }
+
+        function checkGuess() {
+            if (!STATE.mysteryPh) return;
+            
+            const guess = parseFloat(guessInput.value);
+            
+            if (isNaN(guess) || guess < 0 || guess > 14) {
+                guessResult.textContent = 'Masukkan pH antara 0-14!';
+                guessResult.className = 'guess-result incorrect';
+                guessResult.style.display = 'block';
+                return;
+            }
+            
+            const difference = Math.abs(guess - STATE.mysteryPh);
+            
+            if (difference === 0) {
+                // Exact match
+                guessResult.textContent = '🎉 TEPAT SEKALI! Jawaban benar!';
+                guessResult.className = 'guess-result correct';
+                STATE.mysterySolved = true;
+                
+                // Reveal the solution
+                mysteryName.textContent = STATE.mysterySolution.name;
+                mysteryRange.textContent = `pH = ${STATE.mysteryPh.toFixed(1)}`;
+                mysteryChallenge.style.backgroundColor = 'rgba(76, 175, 80, 0.2)';
+                
+                statusMessage.textContent = `🎯 SELAMAT! Anda berhasil menebak pH ${STATE.mysterySolution.name} dengan tepat!`;
+                
+            } else if (difference <= 0.5) {
+                // Very close
+                guessResult.textContent = `👍 HAMPIR BENAR! Hanya berbeda ${difference.toFixed(1)}. Coba lagi!`;
+                guessResult.className = 'guess-result incorrect';
+                statusMessage.textContent = `💡 Hampir benar! Coba tebak lagi dengan petunjuk yang ada`;
+                
+            } else if (difference <= 1) {
+                // Close
+                guessResult.textContent = `😊 CUKUP DEKAT! Masih berbeda ${difference.toFixed(1)}. Gunakan indikator lain!`;
+                guessResult.className = 'guess-result incorrect';
+                statusMessage.textContent = `💡 Cukup dekat! Coba gunakan indikator lain untuk petunjuk lebih akurat`;
+                
+            } else {
+                // Far off
+                let direction = guess < STATE.mysteryPh ? 'terlalu rendah' : 'terlalu tinggi';
+                guessResult.textContent = `🤔 TERLALU ${direction.toUpperCase()}! Berbeda ${difference.toFixed(1)}. Coba indikator lain!`;
+                guessResult.className = 'guess-result incorrect';
+                statusMessage.textContent = `💡 Terlalu ${direction}! Coba gunakan indikator berbeda`;
+            }
+            
+            guessResult.style.display = 'block';
+        }
+
+        function revealAnswer() {
+            if (!STATE.mysteryPh) return;
+            
+            STATE.mysterySolved = true;
+            
+            // Reveal everything
+            mysteryName.textContent = STATE.mysterySolution.name;
+            mysteryRange.textContent = `pH = ${STATE.mysteryPh.toFixed(1)} (${STATE.mysterySolution.strength})`;
+            mysteryChallenge.style.backgroundColor = 'rgba(244, 67, 54, 0.2)';
+            
+            guessResult.textContent = `🔓 JAWABAN: ${STATE.mysterySolution.name} memiliki pH ${STATE.mysteryPh.toFixed(1)}`;
+            guessResult.className = 'guess-result incorrect';
+            guessResult.style.display = 'block';
+            
+            statusMessage.textContent = `👁️ Jawaban terbuka: ${STATE.mysterySolution.name} (pH ${STATE.mysteryPh.toFixed(1)})`;
+        }
+
+        // ====================
+        // DISPLAY FUNCTIONS
+        // ====================
+        function updateDisplay() {
+            // For mystery mode, show mystery pH instead of current pH
+            const displayPh = STATE.currentMode === 'mystery' && STATE.mysteryPh ? STATE.mysteryPh : STATE.currentPh;
+            
+            // Update liquid color
+            const color = getColorForPh(displayPh, STATE.currentIndicator);
+            liquid.style.backgroundColor = color;
+            
+            // Update pH meter needle
+            const angle = (displayPh / 14) * 180 - 90; // -90° to +90°
+            phNeedle.style.transform = `rotate(${angle}deg)`;
+            
+            // Update pH display
+            if (STATE.currentMode === 'mystery') {
+                phDisplay.textContent = 'pH = ?';
+                phDisplay.style.color = '#ff9800'; // Orange for unknown
+            } else {
+                phDisplay.textContent = `pH = ${displayPh.toFixed(1)}`;
+                phDisplay.style.color = '#0f0'; // Green for known
+            }
+            
+            // Update beaker label
+            if (STATE.currentMode === 'solution' && STATE.currentSolution) {
+                const solution = SOLUTIONS.find(s => s.id === STATE.currentSolution);
+                beakerLabel.textContent = `Larutan: ${solution.name}`;
+                beakerLabel.style.backgroundColor = color;
+                beakerLabel.style.color = displayPh > 9 ? 'white' : 'black';
+            } else if (STATE.currentMode === 'mystery') {
+                beakerLabel.textContent = 'Larutan: Misteri X';
+                beakerLabel.style.backgroundColor = '#ff9800';
+                beakerLabel.style.color = 'white';
+            } else {
+                beakerLabel.textContent = `pH = ${displayPh.toFixed(1)}`;
+                beakerLabel.style.backgroundColor = color;
+                beakerLabel.style.color = displayPh > 9 ? 'white' : 'black';
+            }
+            
+            // Update info displays
+            infoPh.textContent = STATE.currentMode === 'mystery' ? '?' : displayPh.toFixed(1);
+            infoStrength.textContent = STATE.currentMode === 'mystery' ? '?' : getStrengthFromPh(displayPh);
+            infoHplus.textContent = STATE.currentMode === 'mystery' ? '?' : getHplusFromPh(displayPh);
+            infoOHminus.textContent = STATE.currentMode === 'mystery' ? '?' : getOHminusFromPh(displayPh);
+        }
+
+        // ====================
+        // START APPLICATION
+        // ====================
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

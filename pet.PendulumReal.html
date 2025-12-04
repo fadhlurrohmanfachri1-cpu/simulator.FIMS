@@ -1,0 +1,3675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Pendulum dengan Gravitasi Dapat Disesuaikan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        /* NAVIGASI */
+        .navbar {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            padding: 0 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 20px 20px;
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-tab:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .nav-tab.active {
+            color: white;
+            border-bottom: 3px solid #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        /* KONTEN UTAMA */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* HEADER SETIAP HALAMAN */
+        .page-header {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+        
+        /* SIMULASI SECTION */
+        .simulation-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .simulation-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .simulation-area {
+            position: relative;
+            width: 100%;
+            height: 550px;
+            background-color: #0d1b2a;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #1b263b;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* LATAR BELAKANG SIMULASI */
+        .simulation-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #1b263b 0%, #0d1b2a 100%);
+            z-index: 1;
+        }
+        
+        .ceiling {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(to bottom, #8B4513, #654321);
+            z-index: 2;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .ceiling-beam {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to right, #A0522D, #8B4513);
+        }
+        
+        /* PENDULUM */
+        .pendulum-container {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            width: 100%;
+            height: calc(100% - 40px);
+        }
+        
+        .pendulum-group {
+            position: absolute;
+            top: 0;
+            transform-origin: top center;
+        }
+        
+        .pivot-point {
+            position: absolute;
+            top: 0;
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle, #415a77, #1b263b);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 4;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+            border: 2px solid #778da9;
+        }
+        
+        .string {
+            position: absolute;
+            top: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #90e0ef, #00b4d8);
+            z-index: 3;
+            transform-origin: top center;
+        }
+        
+        .bob {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #e74c3c, #c0392b);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border: 2px solid #a93226;
+            transform: translate(-50%, -50%);
+        }
+        
+        .bob-label {
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* PENDULUM KEDUA UNTUK MODE PERBANDINGAN */
+        .pendulum-2 .bob {
+            background: radial-gradient(circle at 30% 30%, #3498db, #2980b9);
+            border: 2px solid #21618c;
+        }
+        
+        /* TRAIL - SELALU DITAMPILKAN */
+        .trail {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-color: rgba(231, 76, 60, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+            transform: translate(-50%, -50%);
+        }
+        
+        .trail-2 {
+            background-color: rgba(52, 152, 219, 0.4);
+        }
+        
+        /* GRAFIK */
+        .graph-container {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 320px;
+            height: 160px;
+            background-color: rgba(13, 27, 42, 0.9);
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+            border: 1px solid #415a77;
+        }
+        
+        .graph-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #00b4d8;
+            text-align: center;
+        }
+        
+        .graph-canvas {
+            width: 100%;
+            height: calc(100% - 25px);
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+        }
+        
+        /* GRAFIK ENERGI */
+        .energy-graph-container {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            height: 160px;
+            background-color: rgba(13, 27, 42, 0.9);
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+            border: 1px solid #415a77;
+        }
+        
+        /* PANEL KONTROL */
+        .controls-panel {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            font-size: 1.5rem;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider-container {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        .value-display {
+            display: inline-block;
+            padding: 5px 12px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 70px;
+            text-align: center;
+            margin-left: 10px;
+            color: #1565c0;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            margin-top: 5px;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button.start-btn {
+            background-color: #2ecc71;
+        }
+        
+        button.start-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        button.stop-btn {
+            background-color: #e74c3c;
+        }
+        
+        button.stop-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        button.reset-btn {
+            background-color: #f39c12;
+        }
+        
+        button.reset-btn:hover {
+            background-color: #d68910;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            gap: 10px;
+        }
+        
+        /* TAB PENDULUM */
+        .pendulum-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .pendulum-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .pendulum-tab:hover {
+            color: #3498db;
+        }
+        
+        .pendulum-tab.active {
+            color: #3498db;
+            border-bottom: 3px solid #3498db;
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        /* PERHITUNGAN */
+        .calculations {
+            background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #ced4da;
+        }
+        
+        .calc-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .calc-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        /* ENERGY BARS */
+        .energy-bars {
+            margin-top: 15px;
+        }
+        
+        .energy-bar-container {
+            margin-bottom: 10px;
+        }
+        
+        .energy-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .energy-bar {
+            height: 15px;
+            border-radius: 7px;
+            overflow: hidden;
+            background-color: #e0e0e0;
+        }
+        
+        .energy-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .ep-fill { background-color: #2ecc71; }
+        .ek-fill { background-color: #e74c3c; }
+        .ed-fill { background-color: #f39c12; }
+        .et-fill { background-color: #3498db; }
+        
+        /* MODE PERBANDINGAN */
+        .comparison-mode {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .comparison-controls {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            grid-column: span 2;
+        }
+        
+        .pendulum-comparison {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .pendulum-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .pendulum-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .pendulum-1-color {
+            background-color: #e74c3c;
+        }
+        
+        .pendulum-2-color {
+            background-color: #3498db;
+        }
+        
+        /* MODE PIVOT SAMA */
+        .shared-pivot-container {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background-color: #0d1b2a;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #1b263b;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* INFORMASI PENDULUM */
+        .pendulum-info {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border: 1px solid #bbdefb;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        /* STATUS REDAMAN */
+        .damping-status {
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .no-damping {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .underdamped {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .critically-damped {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .overdamped {
+            background-color: #d6d8db;
+            color: #383d41;
+            border: 1px solid #c6c8ca;
+        }
+        
+        /* GRAVITASI INFO */
+        .gravity-info {
+            background-color: #d1ecf1;
+            padding: 12px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 4px solid #17a2b8;
+            font-size: 0.9rem;
+        }
+        
+        .gravity-info i {
+            color: #17a2b8;
+            margin-right: 8px;
+        }
+        
+        /* HALAMAN KONSEP */
+        .concept-content {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .concept-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .concept-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .concept-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .concept-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            background-color: #3498db;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #666;
+            border-top: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .nav-tabs {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .nav-tab {
+                padding: 15px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .page-header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .simulation-area {
+                height: 450px;
+            }
+            
+            .graph-container, .energy-graph-container {
+                width: 250px;
+                height: 130px;
+            }
+            
+            .comparison-mode {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                border-left: 3px solid transparent;
+            }
+            
+            .nav-tab.active {
+                border-left: 3px solid #3498db;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .simulation-area {
+                height: 400px;
+            }
+            
+            .graph-container, .energy-graph-container {
+                width: 200px;
+                height: 110px;
+                left: 10px;
+                bottom: 10px;
+            }
+            
+            .energy-graph-container {
+                left: auto;
+                right: 10px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- NAVIGASI -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">⏳</span>
+                Simulasi Pendulum dengan Gravitasi Dapat Disesuaikan
+            </div>
+            <ul class="nav-tabs">
+                <li class="nav-tab active" data-tab="simulation">Simulasi Tunggal</li>
+                <li class="nav-tab" data-tab="comparison">Mode Perbandingan</li>
+                <li class="nav-tab" data-tab="concept">Konsep Fisika</li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- KONTEN UTAMA -->
+    <div class="container">
+        <!-- HALAMAN SIMULASI TUNGGAL -->
+        <div id="simulation" class="content-section active">
+            <div class="page-header">
+                <h1>Simulasi Pendulum Tunggal dengan Gravitasi Dapat Disesuaikan</h1>
+                <p class="page-subtitle">Eksplorasi pendulum di berbagai kondisi gravitasi. Amati efek gravitasi terhadap periode, kecepatan, dan energi pendulum. Vektor gaya dan jejak gerakan selalu ditampilkan untuk visualisasi yang lebih baik.</p>
+            </div>
+            
+            <div class="simulation-container">
+                <div class="simulation-area" id="simulationArea">
+                    <div class="simulation-bg"></div>
+                    <div class="ceiling">
+                        <div class="ceiling-beam"></div>
+                    </div>
+                    
+                    <!-- PENDULUM AKAN DIBUAT DI SINI -->
+                    <div class="pendulum-container" id="pendulumContainer"></div>
+                    
+                    <!-- GRAFIK SUDUT vs WAKTU -->
+                    <div class="graph-container">
+                        <div class="graph-title">Grafik Sudut vs Waktu</div>
+                        <canvas class="graph-canvas" id="angleGraph"></canvas>
+                    </div>
+                    
+                    <!-- GRAFIK ENERGI -->
+                    <div class="energy-graph-container">
+                        <div class="graph-title">Grafik Energi vs Waktu</div>
+                        <canvas class="graph-canvas" id="energyGraph"></canvas>
+                    </div>
+                </div>
+                
+                <div class="controls-panel">
+                    <div class="pendulum-tabs">
+                        <div class="pendulum-tab active" data-pendulum="1">Pendulum 1</div>
+                        <div class="pendulum-tab" data-pendulum="2">Pendulum 2</div>
+                    </div>
+                    
+                    <div class="control-group" id="pendulum1Controls">
+                        <h3><i class="fas fa-sliders-h"></i> Parameter Pendulum 1</h3>
+                        
+                        <div class="slider-container">
+                            <label for="length1Slider">Panjang Tali: <span id="length1Value" class="value-display">2.0 m</span></label>
+                            <input type="range" id="length1Slider" min="0.5" max="5" step="0.1" value="2.0">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="mass1Slider">Massa Beban: <span id="mass1Value" class="value-display">1.0 kg</span></label>
+                            <input type="range" id="mass1Slider" min="0.1" max="5" step="0.1" value="1.0">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="angle1Slider">Sudut Awal: <span id="angle1Value" class="value-display">30°</span></label>
+                            <input type="range" id="angle1Slider" min="5" max="80" step="1" value="30">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="damping1Slider">Koef. Redaman: <span id="damping1Value" class="value-display">0.03</span></label>
+                            <input type="range" id="damping1Slider" min="0" max="0.2" step="0.005" value="0.03">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group" id="pendulum2Controls" style="display: none;">
+                        <h3><i class="fas fa-sliders-h"></i> Parameter Pendulum 2</h3>
+                        
+                        <div class="slider-container">
+                            <label for="length2Slider">Panjang Tali: <span id="length2Value" class="value-display">1.0 m</span></label>
+                            <input type="range" id="length2Slider" min="0.5" max="5" step="0.1" value="1.0">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="mass2Slider">Massa Beban: <span id="mass2Value" class="value-display">2.0 kg</span></label>
+                            <input type="range" id="mass2Slider" min="0.1" max="5" step="0.1" value="2.0">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="angle2Slider">Sudut Awal: <span id="angle2Value" class="value-display">45°</span></label>
+                            <input type="range" id="angle2Slider" min="5" max="80" step="1" value="45">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="damping2Slider">Koef. Redaman: <span id="damping2Value" class="value-display">0.01</span></label>
+                            <input type="range" id="damping2Slider" min="0" max="0.2" step="0.005" value="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h3><i class="fas fa-cogs"></i> Pengaturan Simulasi</h3>
+                        
+                        <div class="slider-container">
+                            <label for="gravitySlider">Gravitasi: <span id="gravityValue" class="value-display">9.8 m/s²</span></label>
+                            <input type="range" id="gravitySlider" min="0" max="20" step="0.1" value="9.8">
+                            <div class="gravity-info">
+                                <i class="fas fa-globe"></i> 
+                                <strong>Gravitasi planet:</strong> Bumi=9.8, Bulan=1.6, Mars=3.7, Jupiter=24.8
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button id="startBtn" class="start-btn"><i class="fas fa-play"></i> Mulai</button>
+                            <button id="pauseBtn" class="stop-btn"><i class="fas fa-pause"></i> Jeda</button>
+                            <button id="resetBtn" class="reset-btn"><i class="fas fa-redo"></i> Reset</button>
+                        </div>
+                    </div>
+                    
+                    <div class="calculations">
+                        <h3><i class="fas fa-calculator"></i> Perhitungan & Data</h3>
+                        
+                        <!-- STATUS REDAMAN -->
+                        <div id="dampingStatusContainer">
+                            <div id="dampingStatus" class="damping-status underdamped">UNDERDAMPED</div>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Redaman Kritis:</span>
+                            <span id="criticalDampingValue" class="calc-value">0.99 s⁻¹</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Periode (T):</span>
+                            <span id="periodValue" class="calc-value">2.84 s</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Frekuensi (f):</span>
+                            <span id="frequencyValue" class="calc-value">0.35 Hz</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Kecepatan Maks:</span>
+                            <span id="maxVelocityValue" class="calc-value">2.29 m/s</span>
+                        </div>
+                        
+                        <div class="pendulum-info">
+                            <div class="calc-row">
+                                <span class="calc-label">Status:</span>
+                                <span id="simulationStatus" class="calc-value">Berhenti</span>
+                            </div>
+                            <div class="info-grid">
+                                <div>Sudut: <span id="currentAngle">30.0°</span></div>
+                                <div>Kecepatan: <span id="currentVelocity">0.00 m/s</span></div>
+                                <div>EP: <span id="potentialEnergy">2.63 J</span></div>
+                                <div>EK: <span id="kineticEnergy">0.00 J</span></div>
+                            </div>
+                        </div>
+                        
+                        <div class="energy-bars">
+                            <h4 style="margin-top: 15px; margin-bottom: 10px;"><i class="fas fa-chart-bar"></i> Distribusi Energi:</h4>
+                            
+                            <div class="energy-bar-container">
+                                <div class="energy-bar-label">
+                                    <span>Energi Potensial (EP)</span>
+                                    <span id="epValue">2.63 J</span>
+                                </div>
+                                <div class="energy-bar">
+                                    <div class="energy-fill ep-fill" id="epBar" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="energy-bar-container">
+                                <div class="energy-bar-label">
+                                    <span>Energi Kinetik (EK)</span>
+                                    <span id="ekValue">0.00 J</span>
+                                </div>
+                                <div class="energy-bar">
+                                    <div class="energy-fill ek-fill" id="ekBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="energy-bar-container">
+                                <div class="energy-bar-label">
+                                    <span>Energi Terbuang (Ed)</span>
+                                    <span id="edValue">0.00 J</span>
+                                </div>
+                                <div class="energy-bar">
+                                    <div class="energy-fill ed-fill" id="edBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="energy-bar-container">
+                                <div class="energy-bar-label">
+                                    <span>Energi Total (ET)</span>
+                                    <span id="etValue">2.63 J</span>
+                                </div>
+                                <div class="energy-bar">
+                                    <div class="energy-fill et-fill" id="etBar" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="instructions control-group" style="margin-top: 30px;">
+                <h3><i class="fas fa-info-circle"></i> Panduan Simulasi:</h3>
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    <li><strong>Geser slider gravitasi</strong> untuk mensimulasikan kondisi di planet lain: Bumi (9.8 m/s²), Bulan (1.6 m/s²), Mars (3.7 m/s²), Jupiter (24.8 m/s²)</li>
+                    <li><strong>Vektor gaya selalu ditampilkan</strong> untuk menunjukkan arah dan besar gaya yang bekerja pada pendulum</li>
+                    <li><strong>Jejak gerakan (trail) selalu aktif</strong> untuk melihat lintasan pendulum</li>
+                    <li><strong>Atur redaman ke 0</strong> untuk sistem tanpa gesekan (energi kekal)</li>
+                    <li><strong>Redaman > 0</strong> untuk mensimulasikan gesekan udara</li>
+                    <li><strong>Gravitasi = 0</strong> untuk melihat pendulum tanpa gaya pemulih</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- HALAMAN MODE PERBANDINGAN -->
+        <div id="comparison" class="content-section">
+            <div class="page-header">
+                <h1>Mode Perbandingan Dua Pendulum dengan Gravitasi Berbeda</h1>
+                <p class="page-subtitle">Bandingkan dua pendulum dengan parameter berbeda di berbagai kondisi gravitasi. Amati perbedaan periode, kecepatan, dan transformasi energi.</p>
+            </div>
+            
+            <div class="control-group" style="margin-bottom: 20px;">
+                <h3><i class="fas fa-eye"></i> Pengaturan Tampilan</h3>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="pivotSeparate" name="pivotMode" value="separate" checked>
+                        <label for="pivotSeparate">Poros Terpisah (Masing-masing di tengah)</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="pivotShared" name="pivotMode" value="shared">
+                        <label for="pivotShared">Poros Sama (Kedua pendulum dari titik yang sama)</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAMPILAN POROS TERPISAH -->
+            <div id="separatePivotView" class="comparison-mode">
+                <div class="pendulum-comparison">
+                    <div class="pendulum-title">
+                        <div class="pendulum-color pendulum-1-color"></div>
+                        <h3>Pendulum 1 (Merah)</h3>
+                    </div>
+                    
+                    <div class="simulation-area" id="comparisonArea1" style="height: 380px;">
+                        <div class="simulation-bg"></div>
+                        <div class="ceiling">
+                            <div class="ceiling-beam"></div>
+                        </div>
+                        <div class="pendulum-container" id="comparisonPendulum1"></div>
+                    </div>
+                    
+                    <div class="calculations" style="margin-top: 15px;">
+                        <div id="compDampingStatus1" class="damping-status underdamped" style="margin-bottom: 10px;">UNDERDAMPED</div>
+                        <div class="calc-row">
+                            <span class="calc-label">Panjang:</span>
+                            <span id="compLength1" class="calc-value">2.0 m</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Massa:</span>
+                            <span id="compMass1" class="calc-value">1.0 kg</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Redaman:</span>
+                            <span id="compDamping1" class="calc-value">0.03 s⁻¹</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Energi Hilang:</span>
+                            <span id="compLostEnergy1" class="calc-value">0.00 J</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pendulum-comparison">
+                    <div class="pendulum-title">
+                        <div class="pendulum-color pendulum-2-color"></div>
+                        <h3>Pendulum 2 (Biru)</h3>
+                    </div>
+                    
+                    <div class="simulation-area" id="comparisonArea2" style="height: 380px;">
+                        <div class="simulation-bg"></div>
+                        <div class="ceiling">
+                            <div class="ceiling-beam"></div>
+                        </div>
+                        <div class="pendulum-container" id="comparisonPendulum2"></div>
+                    </div>
+                    
+                    <div class="calculations" style="margin-top: 15px;">
+                        <div id="compDampingStatus2" class="damping-status underdamped" style="margin-bottom: 10px;">UNDERDAMPED</div>
+                        <div class="calc-row">
+                            <span class="calc-label">Panjang:</span>
+                            <span id="compLength2" class="calc-value">1.0 m</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Massa:</span>
+                            <span id="compMass2" class="calc-value">2.0 kg</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Redaman:</span>
+                            <span id="compDamping2" class="calc-value">0.01 s⁻¹</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Energi Hilang:</span>
+                            <span id="compLostEnergy2" class="calc-value">0.00 J</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAMPILAN POROS SAMA -->
+            <div id="sharedPivotView" class="comparison-mode" style="display: none;">
+                <div class="shared-pivot-container">
+                    <div class="simulation-bg"></div>
+                    <div class="ceiling">
+                        <div class="ceiling-beam"></div>
+                    </div>
+                    <div class="pendulum-container" id="sharedPendulumContainer"></div>
+                </div>
+                
+                <div class="pendulum-comparison" style="grid-column: span 2;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <div class="pendulum-title">
+                                <div class="pendulum-color pendulum-1-color"></div>
+                                <h3>Pendulum 1 (Merah)</h3>
+                            </div>
+                            <div class="calculations">
+                                <div id="sharedCompDampingStatus1" class="damping-status underdamped" style="margin-bottom: 10px;">UNDERDAMPED</div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Panjang:</span>
+                                    <span id="sharedCompLength1" class="calc-value">2.0 m</span>
+                                </div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Massa:</span>
+                                    <span id="sharedCompMass1" class="calc-value">1.0 kg</span>
+                                </div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Redaman:</span>
+                                    <span id="sharedCompDamping1" class="calc-value">0.03 s⁻¹</span>
+                                </div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Energi Hilang:</span>
+                                    <span id="sharedCompLostEnergy1" class="calc-value">0.00 J</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="pendulum-title">
+                                <div class="pendulum-color pendulum-2-color"></div>
+                                <h3>Pendulum 2 (Biru)</h3>
+                            </div>
+                            <div class="calculations">
+                                <div id="sharedCompDampingStatus2" class="damping-status underdamped" style="margin-bottom: 10px;">UNDERDAMPED</div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Panjang:</span>
+                                    <span id="sharedCompLength2" class="calc-value">1.0 m</span>
+                                </div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Massa:</span>
+                                    <span id="sharedCompMass2" class="calc-value">2.0 kg</span>
+                                </div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Redaman:</span>
+                                    <span id="sharedCompDamping2" class="calc-value">0.01 s⁻¹</span>
+                                </div>
+                                <div class="calc-row">
+                                    <span class="calc-label">Energi Hilang:</span>
+                                    <span id="sharedCompLostEnergy2" class="calc-value">0.00 J</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                
+            <div class="comparison-controls">
+                <h2><i class="fas fa-sliders-h"></i> Kontrol Mode Perbandingan</h2>
+                
+                <div class="control-group">
+                    <div class="two-column" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h3>Pendulum 1 (Merah)</h3>
+                            <div class="slider-container">
+                                <label for="compLength1Slider">Panjang Tali: <span id="compLength1Value" class="value-display">2.0 m</span></label>
+                                <input type="range" id="compLength1Slider" min="0.5" max="5" step="0.1" value="2.0">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label for="compMass1Slider">Massa Beban: <span id="compMass1Value" class="value-display">1.0 kg</span></label>
+                                <input type="range" id="compMass1Slider" min="0.1" max="5" step="0.1" value="1.0">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label for="compAngle1Slider">Sudut Awal: <span id="compAngle1Value" class="value-display">30°</span></label>
+                                <input type="range" id="compAngle1Slider" min="5" max="80" step="1" value="30">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label for="compDamping1Slider">Koef. Redaman: <span id="compDamping1Value" class="value-display">0.03</span></label>
+                                <input type="range" id="compDamping1Slider" min="0" max="0.2" step="0.005" value="0.03">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3>Pendulum 2 (Biru)</h3>
+                            <div class="slider-container">
+                                <label for="compLength2Slider">Panjang Tali: <span id="compLength2Value" class="value-display">1.0 m</span></label>
+                                <input type="range" id="compLength2Slider" min="0.5" max="5" step="0.1" value="1.0">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label for="compMass2Slider">Massa Beban: <span id="compMass2Value" class="value-display">2.0 kg</span></label>
+                                <input type="range" id="compMass2Slider" min="0.1" max="5" step="0.1" value="2.0">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label for="compAngle2Slider">Sudut Awal: <span id="compAngle2Value" class="value-display">45°</span></label>
+                                <input type="range" id="compAngle2Slider" min="5" max="80" step="1" value="45">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label for="compDamping2Slider">Koef. Redaman: <span id="compDamping2Value" class="value-display">0.01</span></label>
+                                <input type="range" id="compDamping2Slider" min="0" max="0.2" step="0.005" value="0.01">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3><i class="fas fa-cogs"></i> Pengaturan Umum</h3>
+                    
+                    <div class="slider-container">
+                        <label for="compGravitySlider">Gravitasi: <span id="compGravityValue" class="value-display">9.8 m/s²</span></label>
+                        <input type="range" id="compGravitySlider" min="0" max="20" step="0.1" value="9.8">
+                        <div class="gravity-info">
+                            <i class="fas fa-globe"></i> 
+                            <strong>Gravitasi planet:</strong> Bumi=9.8, Bulan=1.6, Mars=3.7, Jupiter=24.8
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="compStartBtn" class="start-btn"><i class="fas fa-play"></i> Mulai Kedua</button>
+                        <button id="compPauseBtn" class="stop-btn"><i class="fas fa-pause"></i> Jeda Kedua</button>
+                        <button id="compResetBtn" class="reset-btn"><i class="fas fa-redo"></i> Reset Kedua</button>
+                        <button id="syncPendulumsBtn"><i class="fas fa-sync"></i> Sinkronisasi</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="instructions control-group" style="margin-top: 30px;">
+                <h3><i class="fas fa-flask"></i> Eksperimen Perbandingan:</h3>
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    <li><strong>Atur gravitasi berbeda</strong> untuk membandingkan periode pendulum di berbagai planet</li>
+                    <li><strong>Set gravitasi = 0</strong> untuk melihat pendulum tanpa gaya pemulih</li>
+                    <li><strong>Bandingkan panjang tali berbeda</strong> untuk melihat efek pada periode (T ∝ √L)</li>
+                    <li><strong>Bandingkan redaman berbeda</strong> untuk melihat laju penurunan amplitudo</li>
+                    <li><strong>Vektor gaya dan jejak selalu aktif</strong> untuk visualisasi yang lebih baik</li>
+                    <li><strong>Gunakan sinkronisasi</strong> untuk memulai kedua pendulum bersamaan</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- HALAMAN KONSEP -->
+        <div id="concept" class="content-section">
+            <div class="page-header">
+                <h1>Konsep Fisika: Pendulum dengan Gravitasi Dapat Disesuaikan</h1>
+                <p class="page-subtitle">Pelajari teori pendulum di berbagai kondisi gravitasi: hubungan periode-gravitasi, analisis energi, dan aplikasi dalam eksplorasi luar angkasa.</p>
+            </div>
+            
+            <div class="concept-content">
+                <div class="concept-section">
+                    <h2 class="concept-title">
+                        <div class="concept-icon"><i class="fas fa-globe"></i></div>
+                        Gravitasi di Berbagai Planet
+                    </h2>
+                    <p>Percepatan gravitasi berbeda-beda di setiap planet. Perbedaan ini mempengaruhi gerakan pendulum:</p>
+                    
+                    <div class="formula">
+                        <h4><i class="fas fa-calculator"></i> Percepatan Gravitasi Planet</h4>
+                        <p>Bumi: g = 9.8 m/s²</p>
+                        <p>Bulan: g = 1.6 m/s²</p>
+                        <p>Mars: g = 3.7 m/s²</p>
+                        <p>Jupiter: g = 24.8 m/s²</p>
+                    </div>
+                    
+                    <p>Dengan simulator ini, Anda dapat mengatur gravitasi dari 0 hingga 20 m/s² untuk mensimulasikan kondisi di berbagai planet.</p>
+                </div>
+                
+                <div class="concept-section">
+                    <h2 class="concept-title">
+                        <div class="concept-icon"><i class="fas fa-calculator"></i></div>
+                        Periode Pendulum dan Gravitasi
+                    </h2>
+                    
+                    <div class="formula">
+                        <h4><i class="fas fa-project-diagram"></i> Rumus Periode Pendulum</h4>
+                        <p>T = 2π √(L/g)</p>
+                        <p>dimana: T = periode, L = panjang tali, g = percepatan gravitasi</p>
+                    </div>
+                    
+                    <p>Hubungan penting:</p>
+                    <ul>
+                        <li><strong>Periode berbanding terbalik dengan akar gravitasi</strong>: T ∝ 1/√g</li>
+                        <li><strong>Gravitasi lebih besar</strong> → periode lebih pendek</li>
+                        <li><strong>Gravitasi lebih kecil</strong> → periode lebih panjang</li>
+                        <li><strong>Gravitasi = 0</strong> → periode tak terhingga (tidak berosilasi)</li>
+                    </ul>
+                </div>
+                
+                <div class="concept-section">
+                    <h2 class="concept-title">
+                        <div class="concept-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        Analisis Energi dengan Gravitasi Berbeda
+                    </h2>
+                    <p>Energi potensial pendulum bergantung pada gravitasi:</p>
+                    
+                    <div class="formula">
+                        <h4>Energi Sistem</h4>
+                        <p>E<sub>potensial</sub> = mgh = mgL(1 - cosθ)</p>
+                        <p>E<sub>kinetik</sub> = ½mv² = ½mL²(dθ/dt)²</p>
+                    </div>
+                    
+                    <p>Observasi penting:</p>
+                    <ol>
+                        <li><strong>Gravitasi lebih besar</strong> → energi potensial lebih besar pada sudut sama</li>
+                        <li><strong>Kecepatan maksimum</strong> lebih besar dengan gravitasi lebih besar</li>
+                        <li><strong>Transformasi energi</strong> lebih cepat dengan gravitasi lebih besar</li>
+                        <li><strong>Tanpa gravitasi</strong> → tidak ada energi potensial, pendulum tidak berosilasi</li>
+                    </ol>
+                </div>
+                
+                <div class="concept-section">
+                    <h2 class="concept-title">
+                        <div class="fas fa-chart-line"></i></div>
+                        Eksperimen Virtual dengan Simulator
+                    </h2>
+                    <p>Gunakan simulator ini untuk melakukan eksperimen berikut:</p>
+                    <ol>
+                        <li><strong>Uji periode di berbagai planet</strong>: Set panjang tali tetap, ubah gravitasi sesuai planet</li>
+                        <li><strong>Verifikasi rumus periode</strong>: Hitung T teoritis dan bandingkan dengan pengukuran simulasi</li>
+                        <li><strong>Analisis energi</strong>: Bandingkan energi potensial maksimum di Bumi vs Bulan</li>
+                        <li><strong>Eksperimen gravitasi nol</strong>: Amati perilaku pendulum tanpa gaya pemulih</li>
+                        <li><strong>Bandingkan redaman</strong>: Lihat efek redaman di berbagai gravitasi</li>
+                        <li><strong>Eksperimen panjang tali</strong>: Tentukan panjang tali yang diperlukan untuk periode sama di planet berbeda</li>
+                    </ol>
+                </div>
+                
+                <div class="concept-section">
+                    <h2 class="concept-title">
+                        <div class="concept-icon"><i class="fas fa-rocket"></i></div>
+                        Aplikasi dalam Eksplorasi Luar Angkasa
+                    </h2>
+                    <p>Pemahaman pendulum di gravitasi berbeda penting untuk:</p>
+                    <ul>
+                        <li><strong>Kalibrasi instrumen ilmiah</strong> di wahana antariksa</li>
+                        <li><strong>Desain eksperimen fisika</strong> di stasiun luar angkasa</li>
+                        <li><strong>Pengukuran gravitasi lokal</strong> di planet lain</li>
+                        <li><strong>Sistem navigasi</strong> yang menggunakan pendulum</li>
+                        <li><strong>Pendidikan fisika</strong> untuk misi antarplanet</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button id="goToComparison" style="font-size: 1.1rem; padding: 15px 30px;">
+                    <i class="fas fa-flask"></i> Coba Mode Perbandingan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>Simulasi Pendulum dengan Gravitasi Dapat Disesuaikan &copy; 2023 | Untuk Pembelajaran Fisika | 
+            <a href="#" id="backToTop">Kembali ke Atas</a>
+        </p>
+    </div>
+
+    <script>
+        // ===============================
+        // NAVIGASI ANTAR HALAMAN
+        // ===============================
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const contentSections = document.querySelectorAll('.content-section');
+        const goToComparisonBtn = document.getElementById('goToComparison');
+        const backToTopBtn = document.getElementById('backToTop');
+        
+        // Fungsi untuk mengganti halaman
+        function switchTab(tabId) {
+            // Update tab aktif
+            navTabs.forEach(tab => {
+                if (tab.dataset.tab === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Tampilkan halaman yang sesuai
+            contentSections.forEach(section => {
+                if (section.id === tabId) {
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+            
+            // Scroll ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Update simulasi jika kembali ke halaman simulasi
+            if (tabId === 'simulation') {
+                updateSimulation();
+            } else if (tabId === 'comparison') {
+                updateComparisonSimulation();
+            }
+        }
+        
+        // Event listener untuk tab navigasi
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.dataset.tab;
+                switchTab(tabId);
+            });
+        });
+        
+        // Tombol "Coba Mode Perbandingan" di halaman konsep
+        if (goToComparisonBtn) {
+            goToComparisonBtn.addEventListener('click', () => {
+                switchTab('comparison');
+            });
+        }
+        
+        // Tombol kembali ke atas
+        backToTopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // ===============================
+        // TAB PENDULUM DI HALAMAN SIMULASI
+        // ===============================
+        const pendulumTabs = document.querySelectorAll('.pendulum-tab');
+        const pendulum1Controls = document.getElementById('pendulum1Controls');
+        const pendulum2Controls = document.getElementById('pendulum2Controls');
+        
+        pendulumTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const pendulumId = tab.dataset.pendulum;
+                
+                // Update tab aktif
+                pendulumTabs.forEach(t => {
+                    if (t.dataset.pendulum === pendulumId) {
+                        t.classList.add('active');
+                    } else {
+                        t.classList.remove('active');
+                    }
+                });
+                
+                // Tampilkan kontrol yang sesuai
+                if (pendulumId === '1') {
+                    pendulum1Controls.style.display = 'block';
+                    pendulum2Controls.style.display = 'none';
+                    activePendulum = 1;
+                } else {
+                    pendulum1Controls.style.display = 'none';
+                    pendulum2Controls.style.display = 'block';
+                    activePendulum = 2;
+                }
+            });
+        });
+        
+        // ===============================
+        // PILIHAN PIVOT DI MODE PERBANDINGAN
+        // ===============================
+        const pivotSeparate = document.getElementById('pivotSeparate');
+        const pivotShared = document.getElementById('pivotShared');
+        const separatePivotView = document.getElementById('separatePivotView');
+        const sharedPivotView = document.getElementById('sharedPivotView');
+        
+        pivotSeparate.addEventListener('change', function() {
+            if (this.checked) {
+                separatePivotView.style.display = 'grid';
+                sharedPivotView.style.display = 'none';
+                updateComparisonSimulation();
+            }
+        });
+        
+        pivotShared.addEventListener('change', function() {
+            if (this.checked) {
+                separatePivotView.style.display = 'none';
+                sharedPivotView.style.display = 'block';
+                drawSharedPivotPendulums();
+            }
+        });
+        
+        // ===============================
+        // SIMULASI PENDULUM TUNGGAL - DENGAN GRAVITASI SLIDER
+        // ===============================
+        
+        // Konstanta
+        const PI = Math.PI;
+        const DEG_TO_RAD = PI / 180;
+        const RAD_TO_DEG = 180 / PI;
+        
+        // State untuk pendulum tunggal
+        let pendulum1 = {
+            // Parameter fisik
+            length: 2.0,
+            mass: 1.0,
+            angle: 30 * DEG_TO_RAD,
+            angularVelocity: 0,
+            damping: 0.03, // Koefisien redaman (s⁻¹)
+            
+            // Status
+            isActive: true,
+            color: '#e74c3c',
+            pivotX: 0.5,
+            
+            // Data trail
+            trailPoints: [],
+            
+            // Data energi
+            maxEnergy: 0,
+            dissipatedEnergy: 0,
+            initialEnergy: 0
+        };
+        
+        let pendulum2 = {
+            // Parameter fisik
+            length: 1.0,
+            mass: 2.0,
+            angle: 45 * DEG_TO_RAD,
+            angularVelocity: 0,
+            damping: 0.01, // Koefisien redaman (s⁻¹)
+            
+            // Status
+            isActive: false,
+            color: '#3498db',
+            pivotX: 0.5,
+            
+            // Data trail
+            trailPoints: [],
+            
+            // Data energi
+            maxEnergy: 0,
+            dissipatedEnergy: 0,
+            initialEnergy: 0
+        };
+        
+        // State simulasi tunggal
+        let simulationState = {
+            isRunning: false,
+            isPaused: false,
+            time: 0,
+            lastTime: 0,
+            cycleCount: 0,
+            lastZeroCrossing: 0,
+            
+            // Pengaturan
+            gravity: 9.8, // GRAVITASI DAPAT DIATUR DENGAN SLIDER
+            useDamping: true,
+            
+            // Data untuk grafik
+            angleDataPoints: [],
+            energyDataPoints: [],
+            maxDataPoints: 200,
+            
+            // Drag state
+            isDragging: false,
+            draggedPendulum: null
+        };
+        
+        // State untuk mode perbandingan
+        let comparisonState = {
+            isRunning: false,
+            isPaused: false,
+            time: 0,
+            lastTime: 0,
+            
+            // Pengaturan
+            gravity: 9.8, // GRAVITASI DAPAT DIATUR DENGAN SLIDER
+            useDamping: true,
+            
+            // Drag state
+            isDragging: false,
+            draggedPendulum: null
+        };
+        
+        // Variabel global
+        let activePendulum = 1;
+        let animationFrameId = null;
+        let comparisonAnimationFrameId = null;
+        
+        // Elemen DOM simulasi tunggal
+        const pendulumContainer = document.getElementById('pendulumContainer');
+        const angleGraph = document.getElementById('angleGraph');
+        const energyGraph = document.getElementById('energyGraph');
+        const angleCtx = angleGraph.getContext('2d');
+        const energyCtx = energyGraph.getContext('2d');
+        
+        // Kontrol simulasi tunggal dengan gravitasi slider
+        const length1Slider = document.getElementById('length1Slider');
+        const mass1Slider = document.getElementById('mass1Slider');
+        const angle1Slider = document.getElementById('angle1Slider');
+        const damping1Slider = document.getElementById('damping1Slider');
+        const gravitySlider = document.getElementById('gravitySlider');
+        
+        const length2Slider = document.getElementById('length2Slider');
+        const mass2Slider = document.getElementById('mass2Slider');
+        const angle2Slider = document.getElementById('angle2Slider');
+        const damping2Slider = document.getElementById('damping2Slider');
+        
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Display simulasi tunggal
+        const length1Value = document.getElementById('length1Value');
+        const mass1Value = document.getElementById('mass1Value');
+        const angle1Value = document.getElementById('angle1Value');
+        const damping1Value = document.getElementById('damping1Value');
+        const gravityValue = document.getElementById('gravityValue');
+        
+        const length2Value = document.getElementById('length2Value');
+        const mass2Value = document.getElementById('mass2Value');
+        const angle2Value = document.getElementById('angle2Value');
+        const damping2Value = document.getElementById('damping2Value');
+        
+        const periodValue = document.getElementById('periodValue');
+        const frequencyValue = document.getElementById('frequencyValue');
+        const maxVelocityValue = document.getElementById('maxVelocityValue');
+        const criticalDampingValue = document.getElementById('criticalDampingValue');
+        const dampingStatus = document.getElementById('dampingStatus');
+        const simulationStatus = document.getElementById('simulationStatus');
+        const currentAngle = document.getElementById('currentAngle');
+        const currentVelocity = document.getElementById('currentVelocity');
+        const potentialEnergy = document.getElementById('potentialEnergy');
+        const kineticEnergy = document.getElementById('kineticEnergy');
+        
+        // Display energi
+        const epValue = document.getElementById('epValue');
+        const ekValue = document.getElementById('ekValue');
+        const edValue = document.getElementById('edValue');
+        const etValue = document.getElementById('etValue');
+        const epBar = document.getElementById('epBar');
+        const ekBar = document.getElementById('ekBar');
+        const edBar = document.getElementById('edBar');
+        const etBar = document.getElementById('etBar');
+        
+        // Elemen DOM mode perbandingan
+        const comparisonPendulum1 = document.getElementById('comparisonPendulum1');
+        const comparisonPendulum2 = document.getElementById('comparisonPendulum2');
+        const comparisonArea1 = document.getElementById('comparisonArea1');
+        const comparisonArea2 = document.getElementById('comparisonArea2');
+        const sharedPendulumContainer = document.getElementById('sharedPendulumContainer');
+        
+        // Kontrol mode perbandingan dengan gravitasi slider
+        const compLength1Slider = document.getElementById('compLength1Slider');
+        const compMass1Slider = document.getElementById('compMass1Slider');
+        const compAngle1Slider = document.getElementById('compAngle1Slider');
+        const compDamping1Slider = document.getElementById('compDamping1Slider');
+        const compGravitySlider = document.getElementById('compGravitySlider');
+        
+        const compLength2Slider = document.getElementById('compLength2Slider');
+        const compMass2Slider = document.getElementById('compMass2Slider');
+        const compAngle2Slider = document.getElementById('compAngle2Slider');
+        const compDamping2Slider = document.getElementById('compDamping2Slider');
+        
+        const compStartBtn = document.getElementById('compStartBtn');
+        const compPauseBtn = document.getElementById('compPauseBtn');
+        const compResetBtn = document.getElementById('compResetBtn');
+        const syncPendulumsBtn = document.getElementById('syncPendulumsBtn');
+        
+        // Display mode perbandingan
+        const compLength1Value = document.getElementById('compLength1Value');
+        const compMass1Value = document.getElementById('compMass1Value');
+        const compAngle1Value = document.getElementById('compAngle1Value');
+        const compDamping1Value = document.getElementById('compDamping1Value');
+        const compGravityValue = document.getElementById('compGravityValue');
+        
+        const compLength2Value = document.getElementById('compLength2Value');
+        const compMass2Value = document.getElementById('compMass2Value');
+        const compAngle2Value = document.getElementById('compAngle2Value');
+        const compDamping2Value = document.getElementById('compDamping2Value');
+        
+        const compLength1 = document.getElementById('compLength1');
+        const compMass1 = document.getElementById('compMass1');
+        const compDamping1 = document.getElementById('compDamping1');
+        const compLostEnergy1 = document.getElementById('compLostEnergy1');
+        
+        const compLength2 = document.getElementById('compLength2');
+        const compMass2 = document.getElementById('compMass2');
+        const compDamping2 = document.getElementById('compDamping2');
+        const compLostEnergy2 = document.getElementById('compLostEnergy2');
+        
+        const compDampingStatus1 = document.getElementById('compDampingStatus1');
+        const compDampingStatus2 = document.getElementById('compDampingStatus2');
+        
+        const sharedCompLength1 = document.getElementById('sharedCompLength1');
+        const sharedCompMass1 = document.getElementById('sharedCompMass1');
+        const sharedCompDamping1 = document.getElementById('sharedCompDamping1');
+        const sharedCompLostEnergy1 = document.getElementById('sharedCompLostEnergy1');
+        
+        const sharedCompLength2 = document.getElementById('sharedCompLength2');
+        const sharedCompMass2 = document.getElementById('sharedCompMass2');
+        const sharedCompDamping2 = document.getElementById('sharedCompDamping2');
+        const sharedCompLostEnergy2 = document.getElementById('sharedCompLostEnergy2');
+        
+        const sharedCompDampingStatus1 = document.getElementById('sharedCompDampingStatus1');
+        const sharedCompDampingStatus2 = document.getElementById('sharedCompDampingStatus2');
+        
+        // ===============================
+        // FUNGSI UTILITAS REDAMAN
+        // ===============================
+        
+        // Hitung redaman kritis
+        function calculateCriticalDamping(length, gravity) {
+            if (gravity <= 0) return 0;
+            return 2 * Math.sqrt(gravity / length);
+        }
+        
+        // Tentukan status redaman
+        function getDampingStatus(damping, length, gravity) {
+            if (gravity <= 0) {
+                return { status: 'GRAVITASI = 0', className: 'no-damping' };
+            }
+            
+            const critical = calculateCriticalDamping(length, gravity);
+            
+            if (damping === 0) {
+                return { status: 'TANPA REDAMAN', className: 'no-damping' };
+            } else if (damping < critical * 0.99) {
+                return { status: 'UNDERDAMPED', className: 'underdamped' };
+            } else if (Math.abs(damping - critical) < critical * 0.01) {
+                return { status: 'CRITICALLY DAMPED', className: 'critically-damped' };
+            } else {
+                return { status: 'OVERDAMPED', className: 'overdamped' };
+            }
+        }
+        
+        // Update tampilan status redaman
+        function updateDampingStatusDisplay(pendulum, statusElement, gravity) {
+            const status = getDampingStatus(pendulum.damping, pendulum.length, gravity);
+            statusElement.textContent = status.status;
+            statusElement.className = `damping-status ${status.className}`;
+        }
+        
+        // Update semua tampilan status redaman
+        function updateAllDampingStatus() {
+            updateDampingStatusDisplay(pendulum1, dampingStatus, simulationState.gravity);
+            updateDampingStatusDisplay(pendulum1, compDampingStatus1, comparisonState.gravity);
+            updateDampingStatusDisplay(pendulum1, sharedCompDampingStatus1, comparisonState.gravity);
+            updateDampingStatusDisplay(pendulum2, compDampingStatus2, comparisonState.gravity);
+            updateDampingStatusDisplay(pendulum2, sharedCompDampingStatus2, comparisonState.gravity);
+        }
+        
+        // ===============================
+        // INISIALISASI SIMULASI
+        // ===============================
+        
+        // Inisialisasi simulasi tunggal
+        function initSimulation() {
+            // Setup grafik
+            setupGraphs();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Hitung energi awal
+            calculateInitialEnergy();
+            
+            // Update status redaman
+            updateAllDampingStatus();
+            
+            // Update tampilan redaman kritis
+            updateCriticalDampingDisplay();
+            
+            // Gambar pendulum awal
+            drawPendulum();
+            drawEnergyGraph();
+            
+            // Update display
+            updateDisplay();
+        }
+        
+        // Setup grafik
+        function setupGraphs() {
+            // Set ukuran canvas grafik sudut
+            const angleGraphContainer = angleGraph.parentElement;
+            angleGraph.width = angleGraphContainer.clientWidth - 20;
+            angleGraph.height = angleGraphContainer.clientHeight - 25;
+            
+            // Set ukuran canvas grafik energi
+            const energyGraphContainer = energyGraph.parentElement;
+            energyGraph.width = energyGraphContainer.clientWidth - 20;
+            energyGraph.height = energyGraphContainer.clientHeight - 25;
+        }
+        
+        // Update tampilan redaman kritis
+        function updateCriticalDampingDisplay() {
+            const pendulum = pendulum1.isActive ? pendulum1 : pendulum2;
+            const critical = calculateCriticalDamping(pendulum.length, simulationState.gravity);
+            criticalDampingValue.textContent = critical.toFixed(3) + ' s⁻¹';
+        }
+        
+        // ===============================
+        // SETUP EVENT LISTENERS
+        // ===============================
+        
+        // Setup event listeners simulasi tunggal dengan gravitasi slider
+        function setupEventListeners() {
+            // Slider events untuk pendulum 1
+            length1Slider.addEventListener('input', function() {
+                pendulum1.length = parseFloat(this.value);
+                length1Value.textContent = pendulum1.length.toFixed(1) + ' m';
+                updateCriticalDampingDisplay();
+                updateAllDampingStatus();
+                if (pendulum1.isActive) {
+                    calculateInitialEnergy();
+                    resetSimulation();
+                }
+            });
+            
+            mass1Slider.addEventListener('input', function() {
+                pendulum1.mass = parseFloat(this.value);
+                mass1Value.textContent = pendulum1.mass.toFixed(1) + ' kg';
+                if (pendulum1.isActive) {
+                    calculateInitialEnergy();
+                    updateDisplay();
+                }
+            });
+            
+            angle1Slider.addEventListener('input', function() {
+                pendulum1.angle = parseFloat(this.value) * DEG_TO_RAD;
+                angle1Value.textContent = parseFloat(this.value) + '°';
+                if (pendulum1.isActive) {
+                    calculateInitialEnergy();
+                    drawPendulum();
+                }
+            });
+            
+            damping1Slider.addEventListener('input', function() {
+                pendulum1.damping = parseFloat(this.value);
+                damping1Value.textContent = pendulum1.damping.toFixed(3);
+                updateAllDampingStatus();
+                if (pendulum1.isActive) {
+                    drawPendulum();
+                }
+            });
+            
+            // Slider events untuk pendulum 2
+            length2Slider.addEventListener('input', function() {
+                pendulum2.length = parseFloat(this.value);
+                length2Value.textContent = pendulum2.length.toFixed(1) + ' m';
+                updateAllDampingStatus();
+                if (!pendulum1.isActive) {
+                    calculateInitialEnergy();
+                    resetSimulation();
+                }
+            });
+            
+            mass2Slider.addEventListener('input', function() {
+                pendulum2.mass = parseFloat(this.value);
+                mass2Value.textContent = pendulum2.mass.toFixed(1) + ' kg';
+                if (!pendulum1.isActive) {
+                    calculateInitialEnergy();
+                    updateDisplay();
+                }
+            });
+            
+            angle2Slider.addEventListener('input', function() {
+                pendulum2.angle = parseFloat(this.value) * DEG_TO_RAD;
+                angle2Value.textContent = parseFloat(this.value) + '°';
+                if (!pendulum1.isActive) {
+                    calculateInitialEnergy();
+                    drawPendulum();
+                }
+            });
+            
+            damping2Slider.addEventListener('input', function() {
+                pendulum2.damping = parseFloat(this.value);
+                damping2Value.textContent = pendulum2.damping.toFixed(3);
+                updateAllDampingStatus();
+                if (!pendulum1.isActive) {
+                    drawPendulum();
+                }
+            });
+            
+            // Slider gravitasi
+            gravitySlider.addEventListener('input', function() {
+                simulationState.gravity = parseFloat(this.value);
+                gravityValue.textContent = simulationState.gravity.toFixed(1) + ' m/s²';
+                updateCriticalDampingDisplay();
+                updateAllDampingStatus();
+                calculateInitialEnergy();
+                updateDisplay();
+            });
+            
+            // Button events
+            startBtn.addEventListener('click', function() {
+                if (!simulationState.isRunning) {
+                    startSimulation();
+                } else if (simulationState.isPaused) {
+                    resumeSimulation();
+                }
+            });
+            
+            pauseBtn.addEventListener('click', function() {
+                if (simulationState.isRunning && !simulationState.isPaused) {
+                    pauseSimulation();
+                }
+            });
+            
+            resetBtn.addEventListener('click', resetSimulation);
+            
+            // Drag pendulum
+            setupDragListeners();
+            
+            // Resize
+            window.addEventListener('resize', function() {
+                setupGraphs();
+                drawPendulum();
+                drawAngleGraph();
+                drawEnergyGraph();
+            });
+        }
+        
+        // Setup event listeners mode perbandingan dengan gravitasi slider
+        function setupComparisonEventListeners() {
+            // Slider events untuk pendulum 1 (perbandingan)
+            compLength1Slider.addEventListener('input', function() {
+                pendulum1.length = parseFloat(this.value);
+                compLength1Value.textContent = pendulum1.length.toFixed(1) + ' m';
+                compLength1.textContent = pendulum1.length.toFixed(1) + ' m';
+                sharedCompLength1.textContent = pendulum1.length.toFixed(1) + ' m';
+                updateAllDampingStatus();
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                } else {
+                    drawComparisonPendulum(1);
+                    if (pivotShared.checked) {
+                        drawSharedPivotPendulums();
+                    }
+                }
+            });
+            
+            compMass1Slider.addEventListener('input', function() {
+                pendulum1.mass = parseFloat(this.value);
+                compMass1Value.textContent = pendulum1.mass.toFixed(1) + ' kg';
+                compMass1.textContent = pendulum1.mass.toFixed(1) + ' kg';
+                sharedCompMass1.textContent = pendulum1.mass.toFixed(1) + ' kg';
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                } else {
+                    drawComparisonPendulum(1);
+                    if (pivotShared.checked) {
+                        drawSharedPivotPendulums();
+                    }
+                }
+            });
+            
+            compAngle1Slider.addEventListener('input', function() {
+                pendulum1.angle = parseFloat(this.value) * DEG_TO_RAD;
+                compAngle1Value.textContent = parseFloat(this.value) + '°';
+                compAngle1.textContent = parseFloat(this.value) + '°';
+                sharedCompAngle1.textContent = parseFloat(this.value) + '°';
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                } else {
+                    drawComparisonPendulum(1);
+                    if (pivotShared.checked) {
+                        drawSharedPivotPendulums();
+                    }
+                }
+            });
+            
+            compDamping1Slider.addEventListener('input', function() {
+                pendulum1.damping = parseFloat(this.value);
+                compDamping1Value.textContent = pendulum1.damping.toFixed(3);
+                compDamping1.textContent = pendulum1.damping.toFixed(3) + ' s⁻¹';
+                sharedCompDamping1.textContent = pendulum1.damping.toFixed(3) + ' s⁻¹';
+                updateAllDampingStatus();
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                } else {
+                    drawComparisonPendulum(1);
+                    if (pivotShared.checked) {
+                        drawSharedPivotPendulums();
+                    }
+                }
+            });
+            
+            // Slider events untuk pendulum 2 (perbandingan)
+            compLength2Slider.addEventListener('input', function() {
+                pendulum2.length = parseFloat(this.value);
+                compLength2Value.textContent = pendulum2.length.toFixed(1) + ' m';
+                compLength2.textContent = pendulum2.length.toFixed(1) + ' m';
+                sharedCompLength2.textContent = pendulum2.length.toFixed(1) + ' m';
+                updateAllDampingStatus();
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                } else {
+                    drawComparisonPendulum(2);
+                    if (pivotShared.checked) {
+                        drawSharedPivotPendulums();
+                    }
+                }
+            });
+            
+            compMass2Slider.addEventListener('input', function() {
+                pendulum2.mass = parseFloat(this.value);
+                compMass2Value.textContent = pendulum2.mass.toFixed(1) + ' kg';
+                compMass2.textContent = pendulum2.mass.toFixed(1) + ' kg';
+                sharedCompMass2.textContent = pendulum2.mass.toFixed(1) + ' kg';
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                } else {
+                    drawComparisonPendulum(2);
+                    if (pivotShared.checked) {
+                        drawSharedPivotPendulums();
+                    }
+                }
+            });
+            
+            compAngle2Slider.addEventListener('input', function() {
+                pendulum2.angle = parseFloat(this.value) * DEG_TO_RAD;
+                compAngle2Value.textContent = parseFloat(this.value) + '°';
+                compAngle2.textContent = parseFloat(this.value) + '°';
+                sharedCompAngle2.textContent = parseFloat(this.value) + '°';
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                } else {
+                    drawComparisonPendulum(2);
+                    if (pivotShared.checked) {
+                        drawSharedPivotPendulums();
+                    }
+                }
+            });
+            
+            compDamping2Slider.addEventListener('input', function() {
+                pendulum2.damping = parseFloat(this.value);
+                compDamping2Value.textContent = pendulum2.damping.toFixed(3);
+                compDamping2.textContent = pendulum2.damping.toFixed(3) + ' s⁻¹';
+                sharedCompDamping2.textContent = pendulum2.damping.toFixed(3) + ' s⁻¹';
+                updateAllDampingStatus();
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                } else {
+                    drawComparisonPendulum(2);
+                    if (pivotShared.checked) {
+                        drawSharedPivotPendulums();
+                    }
+                }
+            });
+            
+            // Slider gravitasi (perbandingan)
+            compGravitySlider.addEventListener('input', function() {
+                comparisonState.gravity = parseFloat(this.value);
+                compGravityValue.textContent = comparisonState.gravity.toFixed(1) + ' m/s²';
+                updateAllDampingStatus();
+                if (comparisonState.isRunning) {
+                    updateComparisonSimulation();
+                }
+            });
+            
+            // Button events (perbandingan)
+            compStartBtn.addEventListener('click', function() {
+                if (!comparisonState.isRunning) {
+                    startComparisonSimulation();
+                } else if (comparisonState.isPaused) {
+                    resumeComparisonSimulation();
+                }
+            });
+            
+            compPauseBtn.addEventListener('click', function() {
+                if (comparisonState.isRunning && !comparisonState.isPaused) {
+                    pauseComparisonSimulation();
+                }
+            });
+            
+            compResetBtn.addEventListener('click', resetComparisonSimulation);
+            
+            syncPendulumsBtn.addEventListener('click', syncPendulums);
+            
+            // Drag pendulum untuk mode perbandingan
+            setupComparisonDragListeners();
+        }
+        
+        // ===============================
+        // FUNGSI FISIKA DENGAN GRAVITASI SLIDER
+        // ===============================
+        
+        // Hitung energi awal
+        function calculateInitialEnergy() {
+            const pendulum = pendulum1.isActive ? pendulum1 : pendulum2;
+            const gravity = simulationState.gravity;
+            
+            // Hitung energi potensial awal
+            const height = pendulum.length * (1 - Math.cos(pendulum.angle));
+            const initialEp = pendulum.mass * gravity * height;
+            
+            // Energi kinetik awal = 0 (diam)
+            const initialEk = 0;
+            
+            // Energi total awal
+            pendulum.initialEnergy = initialEp + initialEk;
+            
+            // Simpan energi maksimum untuk pendulum
+            pendulum.maxEnergy = pendulum.initialEnergy;
+            pendulum.dissipatedEnergy = 0;
+            
+            // Update tampilan energi
+            updateEnergyDisplay(initialEp, initialEk, 0, pendulum.initialEnergy);
+        }
+        
+        // Update tampilan energi
+        function updateEnergyDisplay(ep, ek, ed, et) {
+            // Format nilai
+            epValue.textContent = ep.toFixed(2) + ' J';
+            ekValue.textContent = ek.toFixed(2) + ' J';
+            edValue.textContent = ed.toFixed(2) + ' J';
+            etValue.textContent = et.toFixed(2) + ' J';
+            
+            // Hitung persentase
+            const pendulum = pendulum1.isActive ? pendulum1 : pendulum2;
+            const maxEnergy = Math.max(et, pendulum.initialEnergy);
+            const epPercent = maxEnergy > 0 ? (ep / maxEnergy) * 100 : 0;
+            const ekPercent = maxEnergy > 0 ? (ek / maxEnergy) * 100 : 0;
+            const edPercent = maxEnergy > 0 ? (ed / maxEnergy) * 100 : 0;
+            const etPercent = maxEnergy > 0 ? (et / pendulum.initialEnergy) * 100 : 0;
+            
+            // Update bar
+            epBar.style.width = epPercent + '%';
+            ekBar.style.width = ekPercent + '%';
+            edBar.style.width = edPercent + '%';
+            etBar.style.width = Math.min(100, etPercent) + '%';
+        }
+        
+        // ===============================
+        // DRAG FUNCTIONALITY
+        // ===============================
+        
+        // Setup drag listeners untuk simulasi tunggal
+        function setupDragListeners() {
+            pendulumContainer.addEventListener('mousedown', startDrag);
+            pendulumContainer.addEventListener('touchstart', startDragTouch);
+            
+            function startDrag(e) {
+                e.preventDefault();
+                const rect = pendulumContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Cek apakah klik mengenai salah satu pendulum
+                const pendulum = getPendulumAtPosition(x, y, rect.width);
+                if (pendulum) {
+                    simulationState.isDragging = true;
+                    simulationState.draggedPendulum = pendulum;
+                    
+                    // Pause simulasi jika sedang berjalan
+                    if (simulationState.isRunning) {
+                        pauseSimulation();
+                    }
+                    
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('mouseup', stopDrag);
+                    
+                    updateAngleFromMouse(e, pendulum);
+                }
+            }
+            
+            function startDragTouch(e) {
+                e.preventDefault();
+                const rect = pendulumContainer.getBoundingClientRect();
+                const x = e.touches[0].clientX - rect.left;
+                const y = e.touches[0].clientY - rect.top;
+                
+                // Cek apakah touch mengenai salah satu pendulum
+                const pendulum = getPendulumAtPosition(x, y, rect.width);
+                if (pendulum) {
+                    simulationState.isDragging = true;
+                    simulationState.draggedPendulum = pendulum;
+                    
+                    // Pause simulasi jika sedang berjalan
+                    if (simulationState.isRunning) {
+                        pauseSimulation();
+                    }
+                    
+                    document.addEventListener('touchmove', dragTouch);
+                    document.addEventListener('touchend', stopDrag);
+                    
+                    updateAngleFromTouch(e, pendulum);
+                }
+            }
+            
+            function drag(e) {
+                if (!simulationState.isDragging || !simulationState.draggedPendulum) return;
+                updateAngleFromMouse(e, simulationState.draggedPendulum);
+            }
+            
+            function dragTouch(e) {
+                if (!simulationState.isDragging || !simulationState.draggedPendulum) return;
+                updateAngleFromTouch(e, simulationState.draggedPendulum);
+            }
+            
+            function stopDrag() {
+                if (simulationState.draggedPendulum) {
+                    // Reset kecepatan saat dilepas
+                    simulationState.draggedPendulum.angularVelocity = 0;
+                    
+                    // Update slider yang sesuai
+                    if (simulationState.draggedPendulum === pendulum1) {
+                        angle1Slider.value = (pendulum1.angle * RAD_TO_DEG).toFixed(0);
+                        angle1Value.textContent = (pendulum1.angle * RAD_TO_DEG).toFixed(0) + '°';
+                        activePendulum = 1;
+                    } else {
+                        angle2Slider.value = (pendulum2.angle * RAD_TO_DEG).toFixed(0);
+                        angle2Value.textContent = (pendulum2.angle * RAD_TO_DEG).toFixed(0) + '°';
+                        activePendulum = 2;
+                    }
+                    
+                    // Hitung ulang energi
+                    calculateInitialEnergy();
+                }
+                
+                simulationState.isDragging = false;
+                simulationState.draggedPendulum = null;
+                
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('touchmove', dragTouch);
+                document.removeEventListener('touchend', stopDrag);
+                
+                // Update display
+                updateDisplay();
+                drawPendulum();
+            }
+        }
+        
+        // Setup drag listeners untuk mode perbandingan
+        function setupComparisonDragListeners() {
+            [comparisonPendulum1, comparisonPendulum2, sharedPendulumContainer].forEach((container, index) => {
+                if (container) {
+                    container.addEventListener('mousedown', (e) => startComparisonDrag(e, index + 1));
+                    container.addEventListener('touchstart', (e) => startComparisonDragTouch(e, index + 1));
+                }
+            });
+            
+            function startComparisonDrag(e, pendulumId) {
+                e.preventDefault();
+                const pendulum = pendulumId === 1 ? pendulum1 : pendulum2;
+                let container;
+                
+                if (pivotSeparate.checked) {
+                    container = pendulumId === 1 ? comparisonPendulum1 : comparisonPendulum2;
+                } else {
+                    container = sharedPendulumContainer;
+                }
+                
+                if (!container) return;
+                
+                comparisonState.isDragging = true;
+                comparisonState.draggedPendulum = pendulum;
+                
+                // Pause simulasi jika sedang berjalan
+                if (comparisonState.isRunning) {
+                    pauseComparisonSimulation();
+                }
+                
+                document.addEventListener('mousemove', dragComparison);
+                document.addEventListener('mouseup', stopComparisonDrag);
+                
+                updateComparisonAngleFromMouse(e, pendulum, container, pendulumId);
+            }
+            
+            function startComparisonDragTouch(e, pendulumId) {
+                e.preventDefault();
+                const pendulum = pendulumId === 1 ? pendulum1 : pendulum2;
+                let container;
+                
+                if (pivotSeparate.checked) {
+                    container = pendulumId === 1 ? comparisonPendulum1 : comparisonPendulum2;
+                } else {
+                    container = sharedPendulumContainer;
+                }
+                
+                if (!container) return;
+                
+                comparisonState.isDragging = true;
+                comparisonState.draggedPendulum = pendulum;
+                
+                // Pause simulasi jika sedang berjalan
+                if (comparisonState.isRunning) {
+                    pauseComparisonSimulation();
+                }
+                
+                document.addEventListener('touchmove', dragComparisonTouch);
+                document.addEventListener('touchend', stopComparisonDrag);
+                
+                updateComparisonAngleFromTouch(e, pendulum, container, pendulumId);
+            }
+            
+            function dragComparison(e) {
+                if (!comparisonState.isDragging || !comparisonState.draggedPendulum) return;
+                
+                // Tentukan container dan pendulumId
+                const pendulumId = comparisonState.draggedPendulum === pendulum1 ? 1 : 2;
+                let container;
+                
+                if (pivotSeparate.checked) {
+                    container = pendulumId === 1 ? comparisonPendulum1 : comparisonPendulum2;
+                } else {
+                    container = sharedPendulumContainer;
+                }
+                
+                if (!container) return;
+                
+                updateComparisonAngleFromMouse(e, comparisonState.draggedPendulum, container, pendulumId);
+            }
+            
+            function dragComparisonTouch(e) {
+                if (!comparisonState.isDragging || !comparisonState.draggedPendulum) return;
+                
+                // Tentukan container dan pendulumId
+                const pendulumId = comparisonState.draggedPendulum === pendulum1 ? 1 : 2;
+                let container;
+                
+                if (pivotSeparate.checked) {
+                    container = pendulumId === 1 ? comparisonPendulum1 : comparisonPendulum2;
+                } else {
+                    container = sharedPendulumContainer;
+                }
+                
+                if (!container) return;
+                
+                updateComparisonAngleFromTouch(e, comparisonState.draggedPendulum, container, pendulumId);
+            }
+            
+            function stopComparisonDrag() {
+                if (comparisonState.draggedPendulum) {
+                    // Reset kecepatan saat dilepas
+                    comparisonState.draggedPendulum.angularVelocity = 0;
+                    
+                    // Update slider yang sesuai
+                    if (comparisonState.draggedPendulum === pendulum1) {
+                        compAngle1Slider.value = (pendulum1.angle * RAD_TO_DEG).toFixed(0);
+                        compAngle1Value.textContent = (pendulum1.angle * RAD_TO_DEG).toFixed(0) + '°';
+                        compAngle1.textContent = (pendulum1.angle * RAD_TO_DEG).toFixed(0) + '°';
+                        sharedCompAngle1.textContent = (pendulum1.angle * RAD_TO_DEG).toFixed(0) + '°';
+                    } else {
+                        compAngle2Slider.value = (pendulum2.angle * RAD_TO_DEG).toFixed(0);
+                        compAngle2Value.textContent = (pendulum2.angle * RAD_TO_DEG).toFixed(0) + '°';
+                        compAngle2.textContent = (pendulum2.angle * RAD_TO_DEG).toFixed(0) + '°';
+                        sharedCompAngle2.textContent = (pendulum2.angle * RAD_TO_DEG).toFixed(0) + '°';
+                    }
+                }
+                
+                comparisonState.isDragging = false;
+                comparisonState.draggedPendulum = null;
+                
+                document.removeEventListener('mousemove', dragComparison);
+                document.removeEventListener('mouseup', stopComparisonDrag);
+                document.removeEventListener('touchmove', dragComparisonTouch);
+                document.removeEventListener('touchend', stopComparisonDrag);
+                
+                // Update display
+                updateAllDampingStatus();
+                if (pivotSeparate.checked) {
+                    drawComparisonPendulum(comparisonState.draggedPendulum === pendulum1 ? 1 : 2);
+                } else {
+                    drawSharedPivotPendulums();
+                }
+            }
+        }
+        
+        // Fungsi helper untuk mendapatkan pendulum di posisi tertentu
+        function getPendulumAtPosition(x, y, containerWidth) {
+            // Pivot position dalam pixel
+            const pivot1X = containerWidth * pendulum1.pivotX;
+            const pivot2X = containerWidth * pendulum2.pivotX;
+            
+            // Hitung jarak dari masing-masing pivot
+            const dist1 = Math.sqrt(Math.pow(x - pivot1X, 2) + Math.pow(y, 2));
+            const dist2 = Math.sqrt(Math.pow(x - pivot2X, 2) + Math.pow(y, 2));
+            
+            // Tentukan pendulum mana yang lebih dekat
+            // Dalam mode tunggal, hanya pendulum aktif yang bisa didrag
+            if (pendulum1.isActive && dist1 < 100) {
+                return pendulum1;
+            } else if (!pendulum1.isActive && dist2 < 100) {
+                return pendulum2;
+            }
+            
+            return null;
+        }
+        
+        // Update sudut dari mouse (simulasi tunggal)
+        function updateAngleFromMouse(e, pendulum) {
+            const rect = pendulumContainer.getBoundingClientRect();
+            const pivotX = rect.width * pendulum.pivotX;
+            const pivotY = 0;
+            
+            const mouseX = e.clientX - rect.left - pivotX;
+            const mouseY = e.clientY - rect.top - pivotY;
+            
+            // Hitung sudut dari posisi mouse
+            let angle = Math.atan2(mouseX, mouseY);
+            
+            // Batasi sudut maksimum ±80 derajat
+            const maxAngle = 80 * DEG_TO_RAD;
+            angle = Math.max(-maxAngle, Math.min(maxAngle, angle));
+            
+            pendulum.angle = angle;
+            
+            // Update display energi
+            calculateInitialEnergy();
+            
+            // Gambar ulang
+            drawPendulum();
+        }
+        
+        // Update sudut dari touch (simulasi tunggal)
+        function updateAngleFromTouch(e, pendulum) {
+            const rect = pendulumContainer.getBoundingClientRect();
+            const pivotX = rect.width * pendulum.pivotX;
+            const pivotY = 0;
+            
+            const touchX = e.touches[0].clientX - rect.left - pivotX;
+            const touchY = e.touches[0].clientY - rect.top - pivotY;
+            
+            // Hitung sudut dari posisi touch
+            let angle = Math.atan2(touchX, touchY);
+            
+            // Batasi sudut maksimum ±80 derajat
+            const maxAngle = 80 * DEG_TO_RAD;
+            angle = Math.max(-maxAngle, Math.min(maxAngle, angle));
+            
+            pendulum.angle = angle;
+            
+            // Update display energi
+            calculateInitialEnergy();
+            
+            // Gambar ulang
+            drawPendulum();
+        }
+        
+        // Update sudut dari mouse (mode perbandingan)
+        function updateComparisonAngleFromMouse(e, pendulum, container, pendulumId) {
+            const rect = container.getBoundingClientRect();
+            let pivotX, pivotY;
+            
+            if (pivotSeparate.checked) {
+                pivotX = rect.width / 2;
+                pivotY = 0;
+            } else {
+                // Untuk poros sama, pivot di tengah
+                pivotX = rect.width / 2;
+                pivotY = 0;
+            }
+            
+            const mouseX = e.clientX - rect.left - pivotX;
+            const mouseY = e.clientY - rect.top - pivotY;
+            
+            // Hitung sudut dari posisi mouse
+            let angle = Math.atan2(mouseX, mouseY);
+            
+            // Batasi sudut maksimum ±80 derajat
+            const maxAngle = 80 * DEG_TO_RAD;
+            angle = Math.max(-maxAngle, Math.min(maxAngle, angle));
+            
+            pendulum.angle = angle;
+            
+            // Gambar ulang pendulum yang sesuai
+            if (pivotSeparate.checked) {
+                drawComparisonPendulum(pendulumId);
+            } else {
+                drawSharedPivotPendulums();
+            }
+        }
+        
+        // Update sudut dari touch (mode perbandingan)
+        function updateComparisonAngleFromTouch(e, pendulum, container, pendulumId) {
+            const rect = container.getBoundingClientRect();
+            let pivotX, pivotY;
+            
+            if (pivotSeparate.checked) {
+                pivotX = rect.width / 2;
+                pivotY = 0;
+            } else {
+                // Untuk poros sama, pivot di tengah
+                pivotX = rect.width / 2;
+                pivotY = 0;
+            }
+            
+            const touchX = e.touches[0].clientX - rect.left - pivotX;
+            const touchY = e.touches[0].clientY - rect.top - pivotY;
+            
+            // Hitung sudut dari posisi touch
+            let angle = Math.atan2(touchX, touchY);
+            
+            // Batasi sudut maksimum ±80 derajat
+            const maxAngle = 80 * DEG_TO_RAD;
+            angle = Math.max(-maxAngle, Math.min(maxAngle, angle));
+            
+            pendulum.angle = angle;
+            
+            // Gambar ulang pendulum yang sesuai
+            if (pivotSeparate.checked) {
+                drawComparisonPendulum(pendulumId);
+            } else {
+                drawSharedPivotPendulums();
+            }
+        }
+        
+        // ===============================
+        // KONTROL SIMULASI TUNGGAL
+        // ===============================
+        
+        // Mulai simulasi tunggal
+        function startSimulation() {
+            simulationState.isRunning = true;
+            simulationState.isPaused = false;
+            simulationState.time = 0;
+            simulationState.lastTime = performance.now();
+            simulationState.cycleCount = 0;
+            simulationState.lastZeroCrossing = 0;
+            simulationState.angleDataPoints = [];
+            simulationState.energyDataPoints = [];
+            
+            // Reset trail
+            pendulum1.trailPoints = [];
+            pendulum2.trailPoints = [];
+            
+            // Reset data energi
+            const pendulum = pendulum1.isActive ? pendulum1 : pendulum2;
+            pendulum.dissipatedEnergy = 0;
+            
+            // Hitung energi awal
+            calculateInitialEnergy();
+            
+            simulationStatus.textContent = 'Berjalan';
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Mulai';
+            
+            // Reset kecepatan sudut
+            pendulum.angularVelocity = 0;
+            
+            // Mulai animasi
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(animate);
+        }
+        
+        // Jeda simulasi tunggal
+        function pauseSimulation() {
+            simulationState.isPaused = true;
+            simulationStatus.textContent = 'Jeda';
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Lanjut';
+        }
+        
+        // Lanjutkan simulasi tunggal
+        function resumeSimulation() {
+            simulationState.isPaused = false;
+            simulationState.lastTime = performance.now();
+            simulationStatus.textContent = 'Berjalan';
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Mulai';
+            
+            // Lanjutkan animasi
+            animationFrameId = requestAnimationFrame(animate);
+        }
+        
+        // Reset simulasi tunggal
+        function resetSimulation() {
+            simulationState.isRunning = false;
+            simulationState.isPaused = false;
+            simulationState.time = 0;
+            simulationState.cycleCount = 0;
+            simulationState.angleDataPoints = [];
+            simulationState.energyDataPoints = [];
+            
+            // Reset trail
+            pendulum1.trailPoints = [];
+            pendulum2.trailPoints = [];
+            
+            // Reset kecepatan sudut
+            pendulum1.angularVelocity = 0;
+            pendulum2.angularVelocity = 0;
+            
+            // Reset data energi
+            pendulum1.dissipatedEnergy = 0;
+            pendulum2.dissipatedEnergy = 0;
+            
+            // Reset sudut ke nilai slider
+            if (pendulum1.isActive) {
+                pendulum1.angle = parseFloat(angle1Slider.value) * DEG_TO_RAD;
+            } else {
+                pendulum2.angle = parseFloat(angle2Slider.value) * DEG_TO_RAD;
+            }
+            
+            simulationStatus.textContent = 'Berhenti';
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Mulai';
+            
+            // Hitung ulang energi awal
+            calculateInitialEnergy();
+            
+            // Batalkan animasi
+            cancelAnimationFrame(animationFrameId);
+            
+            drawPendulum();
+            drawAngleGraph();
+            drawEnergyGraph();
+            updateDisplay();
+        }
+        
+        // Loop animasi simulasi tunggal dengan gravitasi slider
+        function animate() {
+            if (!simulationState.isRunning || simulationState.isPaused) return;
+            
+            const currentTime = performance.now();
+            const deltaTime = (currentTime - simulationState.lastTime) / 1000; // Konversi ke detik
+            simulationState.lastTime = currentTime;
+            
+            // Update fisika dengan gravitasi yang dapat diatur
+            updatePhysics(deltaTime);
+            
+            // Gambar ulang
+            drawPendulum();
+            drawAngleGraph();
+            drawEnergyGraph();
+            
+            // Update display
+            updateDisplay();
+            
+            // Lanjutkan animasi
+            animationFrameId = requestAnimationFrame(animate);
+        }
+        
+        // Update fisika pendulum tunggal dengan gravitasi yang dapat diatur
+        function updatePhysics(deltaTime) {
+            // Batasi deltaTime untuk stabilitas
+            deltaTime = Math.min(deltaTime, 0.05);
+            
+            // Update waktu
+            simulationState.time += deltaTime;
+            
+            // Tentukan pendulum aktif
+            const pendulum = pendulum1.isActive ? pendulum1 : pendulum2;
+            
+            // Hitung energi sebelum update
+            const gravity = simulationState.gravity;
+            const heightBefore = pendulum.length * (1 - Math.cos(pendulum.angle));
+            const epBefore = pendulum.mass * gravity * heightBefore;
+            const ekBefore = 0.5 * pendulum.mass * Math.pow(pendulum.angularVelocity * pendulum.length, 2);
+            
+            // Hitung percepatan sudut dengan gravitasi yang dapat diatur
+            let angularAcceleration = 0;
+            
+            if (gravity > 0) {
+                angularAcceleration = -(gravity / pendulum.length) * Math.sin(pendulum.angle);
+            }
+            
+            // Tambahkan redaman jika ada nilai redaman
+            if (pendulum.damping > 0) {
+                angularAcceleration -= pendulum.damping * pendulum.angularVelocity;
+            }
+            
+            // Update kecepatan sudut (metode Euler)
+            pendulum.angularVelocity += angularAcceleration * deltaTime;
+            
+            // Update sudut
+            pendulum.angle += pendulum.angularVelocity * deltaTime;
+            
+            // Hitung energi setelah update
+            const heightAfter = pendulum.length * (1 - Math.cos(pendulum.angle));
+            const epAfter = pendulum.mass * gravity * heightAfter;
+            const ekAfter = 0.5 * pendulum.mass * Math.pow(pendulum.angularVelocity * pendulum.length, 2);
+            const totalEnergyAfter = epAfter + ekAfter;
+            
+            // Hitung energi yang hilang karena redaman
+            if (pendulum.damping > 0) {
+                // Energi yang hilang = kerja yang dilakukan oleh gaya redaman
+                const torqueDamping = pendulum.damping * pendulum.angularVelocity * pendulum.length * pendulum.length;
+                const workDamping = torqueDamping * Math.abs(pendulum.angularVelocity) * deltaTime;
+                pendulum.dissipatedEnergy += workDamping;
+            }
+            
+            // Deteksi siklus (melewati titik setimbang) hanya jika gravitasi > 0
+            if (gravity > 0 && Math.sign(pendulum.angle) !== Math.sign(pendulum.angle - pendulum.angularVelocity * deltaTime)) {
+                // Baru saja melewati titik setimbang
+                if (simulationState.lastZeroCrossing > 0) {
+                    // Hitung periode dari selisih waktu
+                    const period = (simulationState.time - simulationState.lastZeroCrossing) * 2;
+                    
+                    // Update display
+                    periodValue.textContent = period.toFixed(2) + ' s';
+                    
+                    // Tambah hitungan siklus
+                    simulationState.cycleCount++;
+                }
+                
+                simulationState.lastZeroCrossing = simulationState.time;
+            }
+            
+            // Tambah data untuk grafik sudut
+            simulationState.angleDataPoints.push({
+                time: simulationState.time,
+                angle: pendulum.angle * RAD_TO_DEG
+            });
+            
+            // Tambah data untuk grafik energi
+            simulationState.energyDataPoints.push({
+                time: simulationState.time,
+                ep: epAfter,
+                ek: ekAfter,
+                ed: pendulum.dissipatedEnergy,
+                et: totalEnergyAfter + pendulum.dissipatedEnergy
+            });
+            
+            // Batasi jumlah data points
+            if (simulationState.angleDataPoints.length > simulationState.maxDataPoints) {
+                simulationState.angleDataPoints.shift();
+            }
+            
+            if (simulationState.energyDataPoints.length > simulationState.maxDataPoints) {
+                simulationState.energyDataPoints.shift();
+            }
+            
+            // Tambah trail (SELALU DITAMBAHKAN)
+            const scale = getPendulumScale();
+            const bobX = Math.sin(pendulum.angle) * pendulum.length * scale;
+            const bobY = Math.cos(pendulum.angle) * pendulum.length * scale;
+            const pivotX = pendulumContainer.clientWidth * pendulum.pivotX;
+            
+            pendulum.trailPoints.push({
+                x: pivotX + bobX,
+                y: bobY,
+                time: simulationState.time
+            });
+            
+            // Hapus trail points yang sudah lama (tetap simpan trail)
+            const trailLifetime = 3; // detik
+            pendulum.trailPoints = pendulum.trailPoints.filter(
+                point => simulationState.time - point.time < trailLifetime
+            );
+            
+            // Update tampilan energi
+            updateEnergyDisplay(epAfter, ekAfter, pendulum.dissipatedEnergy, totalEnergyAfter + pendulum.dissipatedEnergy);
+        }
+        
+        // ===============================
+        // VISUALISASI PENDULUM DENGAN VEKTOR GAYA DAN TRAIL (SELALU AKTIF)
+        // ===============================
+        
+        // Gambar pendulum tunggal dengan vektor gaya dan trail
+        function drawPendulum() {
+            // Kosongkan container
+            pendulumContainer.innerHTML = '';
+            
+            // Tentukan pendulum aktif
+            const pendulum = pendulum1.isActive ? pendulum1 : pendulum2;
+            const otherPendulum = pendulum1.isActive ? pendulum2 : pendulum1;
+            
+            // Gambar kedua pendulum (yang aktif lebih menonjol)
+            drawSinglePendulum(pendulum, true);
+            if (!pendulum1.isActive || pendulum2.isActive) {
+                drawSinglePendulum(otherPendulum, false);
+            }
+        }
+        
+        // Gambar satu pendulum dalam container dengan vektor gaya dan trail
+        function drawSinglePendulum(pendulum, isActive) {
+            // Hitung posisi dalam pixel
+            const containerWidth = pendulumContainer.clientWidth;
+            const containerHeight = pendulumContainer.clientHeight;
+            
+            // Skala berdasarkan panjang terpanjang
+            const maxLength = Math.max(pendulum1.length, pendulum2.length);
+            const scale = Math.min(containerWidth * 0.4, containerHeight * 0.8) / maxLength;
+            
+            // Posisi pivot
+            const pivotX = containerWidth * pendulum.pivotX;
+            const pivotY = 0;
+            
+            // Posisi beban
+            const bobX = pivotX + Math.sin(pendulum.angle) * pendulum.length * scale;
+            const bobY = pivotY + Math.cos(pendulum.angle) * pendulum.length * scale;
+            
+            // Panjang tali dalam pixel
+            const stringLength = Math.sqrt(Math.pow(bobX - pivotX, 2) + Math.pow(bobY - pivotY, 2));
+            
+            // Buat group untuk pendulum
+            const group = document.createElement('div');
+            group.className = `pendulum-group ${pendulum === pendulum1 ? '' : 'pendulum-2'}`;
+            group.style.left = `${pivotX}px`;
+            group.style.top = `${pivotY}px`;
+            group.style.transform = `rotate(${pendulum.angle * RAD_TO_DEG}deg)`;
+            group.style.opacity = isActive ? '1' : '0.6';
+            
+            // Gambar pivot point
+            const pivot = document.createElement('div');
+            pivot.className = 'pivot-point';
+            pivot.style.left = '0px';
+            pivot.style.top = '0px';
+            group.appendChild(pivot);
+            
+            // Gambar tali
+            const string = document.createElement('div');
+            string.className = 'string';
+            string.style.left = '0px';
+            string.style.top = '0px';
+            string.style.height = `${stringLength}px`;
+            string.style.backgroundColor = pendulum === pendulum1 ? '#90e0ef' : '#3498db';
+            group.appendChild(string);
+            
+            // Ukuran beban berdasarkan massa
+            const bobSize = 20 + pendulum.mass * 4;
+            
+            // Gambar beban
+            const bob = document.createElement('div');
+            bob.className = 'bob';
+            bob.style.left = '0px';
+            bob.style.top = `${stringLength}px`;
+            bob.style.width = `${bobSize}px`;
+            bob.style.height = `${bobSize}px`;
+            bob.style.background = pendulum === pendulum1 ? 
+                'radial-gradient(circle at 30% 30%, #e74c3c, #c0392b)' : 
+                'radial-gradient(circle at 30% 30%, #3498db, #2980b9)';
+            
+            const bobLabel = document.createElement('div');
+            bobLabel.className = 'bob-label';
+            bobLabel.textContent = `${pendulum.mass.toFixed(1)} kg`;
+            bob.appendChild(bobLabel);
+            
+            group.appendChild(bob);
+            
+            // Gambar vektor gaya (SELALU DITAMPILKAN jika pendulum aktif)
+            if (isActive) {
+                drawForceVectors(group, pendulum, bobX, bobY, pivotX, pivotY, scale);
+            }
+            
+            // Gambar trail (SELALU DITAMPILKAN)
+            if (pendulum.trailPoints.length > 0) {
+                pendulum.trailPoints.forEach(point => {
+                    const trail = document.createElement('div');
+                    trail.className = `trail ${pendulum === pendulum1 ? '' : 'trail-2'}`;
+                    trail.style.left = `${point.x - pivotX}px`;
+                    trail.style.top = `${point.y}px`;
+                    
+                    // Opacity berdasarkan usia
+                    const age = simulationState.time - point.time;
+                    const opacity = 1 - (age / 3);
+                    trail.style.opacity = Math.max(0, opacity);
+                    
+                    group.appendChild(trail);
+                });
+            }
+            
+            pendulumContainer.appendChild(group);
+        }
+        
+        // Gambar vektor gaya untuk pendulum (SELALU DITAMPILKAN)
+        function drawForceVectors(group, pendulum, bobX, bobY, pivotX, pivotY, scale) {
+            const gravity = simulationState.gravity;
+            
+            // Gambar vektor jika gravitasi > 0
+            if (gravity > 0 && Math.abs(pendulum.angle) > 0.05) {
+                const vectorScale = 0.8;
+                
+                // 1. Gaya berat (mg) - selalu ke bawah
+                const gravityForce = pendulum.mass * gravity;
+                if (gravityForce > 0) {
+                    const gravityVector = document.createElement('div');
+                    gravityVector.className = 'force-vector';
+                    gravityVector.style.position = 'absolute';
+                    gravityVector.style.left = `${bobX - pivotX}px`;
+                    gravityVector.style.top = `${bobY - pivotY}px`;
+                    gravityVector.style.width = '2px';
+                    gravityVector.style.height = `${gravityForce * vectorScale * 5}px`;
+                    gravityVector.style.backgroundColor = '#00b4d8';
+                    gravityVector.style.transformOrigin = 'top center';
+                    gravityVector.style.transform = 'rotate(180deg)';
+                    group.appendChild(gravityVector);
+                }
+                
+                // 2. Gaya gesek (jika ada redaman dan kecepatan cukup besar)
+                if (pendulum.damping > 0 && Math.abs(pendulum.angularVelocity) > 0.01) {
+                    const frictionForce = pendulum.damping * pendulum.angularVelocity * pendulum.length;
+                    const frictionVector = document.createElement('div');
+                    frictionVector.className = 'force-vector';
+                    frictionVector.style.position = 'absolute';
+                    frictionVector.style.left = `${bobX - pivotX}px`;
+                    frictionVector.style.top = `${bobY - pivotY}px`;
+                    frictionVector.style.width = '2px';
+                    frictionVector.style.height = `${Math.abs(frictionForce) * vectorScale * 10}px`;
+                    frictionVector.style.backgroundColor = '#e63946';
+                    frictionVector.style.transformOrigin = 'top center';
+                    
+                    // Arah berlawanan dengan kecepatan
+                    const frictionAngle = pendulum.angle + (pendulum.angularVelocity > 0 ? Math.PI/2 : -Math.PI/2);
+                    frictionVector.style.transform = `rotate(${frictionAngle * RAD_TO_DEG}deg)`;
+                    frictionVector.style.borderStyle = 'dashed';
+                    frictionVector.style.borderWidth = '1px';
+                    frictionVector.style.borderColor = '#e63946';
+                    group.appendChild(frictionVector);
+                }
+            }
+        }
+        
+        // Dapatkan skala untuk pendulum
+        function getPendulumScale() {
+            const containerWidth = pendulumContainer.clientWidth;
+            const containerHeight = pendulumContainer.clientHeight;
+            const maxLength = Math.max(pendulum1.length, pendulum2.length);
+            return Math.min(containerWidth * 0.4, containerHeight * 0.8) / maxLength;
+        }
+        
+        // ===============================
+        // GRAFIK
+        // ===============================
+        
+        // Gambar grafik sudut
+        function drawAngleGraph() {
+            if (!angleCtx || simulationState.angleDataPoints.length < 2) return;
+            
+            const width = angleGraph.width;
+            const height = angleGraph.height;
+            
+            // Clear grafik
+            angleCtx.clearRect(0, 0, width, height);
+            
+            // Gambar grid
+            angleCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            angleCtx.lineWidth = 1;
+            
+            // Grid vertikal (waktu)
+            for (let i = 0; i <= 10; i++) {
+                const x = (i / 10) * width;
+                angleCtx.beginPath();
+                angleCtx.moveTo(x, 0);
+                angleCtx.lineTo(x, height);
+                angleCtx.stroke();
+            }
+            
+            // Grid horizontal (sudut)
+            for (let i = -2; i <= 2; i++) {
+                const y = height/2 - (i / 2) * (height/2);
+                angleCtx.beginPath();
+                angleCtx.moveTo(0, y);
+                angleCtx.lineTo(width, y);
+                angleCtx.stroke();
+                
+                // Label sudut
+                if (i !== 0) {
+                    angleCtx.fillStyle = '#90e0ef';
+                    angleCtx.font = '10px Arial';
+                    angleCtx.fillText(`${i*45}°`, 5, y + (i > 0 ? 10 : -5));
+                }
+            }
+            
+            // Sumbu
+            angleCtx.strokeStyle = '#00b4d8';
+            angleCtx.lineWidth = 2;
+            
+            // Sumbu X (waktu)
+            angleCtx.beginPath();
+            angleCtx.moveTo(0, height/2);
+            angleCtx.lineTo(width, height/2);
+            angleCtx.stroke();
+            
+            // Sumbu Y (sudut)
+            angleCtx.beginPath();
+            angleCtx.moveTo(0, 0);
+            angleCtx.lineTo(0, height);
+            angleCtx.stroke();
+            
+            // Label sumbu
+            angleCtx.fillStyle = '#90e0ef';
+            angleCtx.font = '12px Arial';
+            angleCtx.fillText('Sudut (°)', 5, 15);
+            angleCtx.fillText('Waktu (s)', width - 60, height - 5);
+            
+            // Gambar data
+            if (simulationState.angleDataPoints.length >= 2) {
+                // Tentukan rentang waktu
+                const maxTime = Math.max(...simulationState.angleDataPoints.map(p => p.time));
+                const minTime = Math.max(0, maxTime - 10); // Tampilkan 10 detik terakhir
+                
+                // Skala
+                const timeScale = width / (maxTime - minTime);
+                const angleScale = height / 180; // ±90 derajat
+                
+                // Gambar garis
+                const pendulum = pendulum1.isActive ? pendulum1 : pendulum2;
+                angleCtx.strokeStyle = pendulum === pendulum1 ? '#e74c3c' : '#3498db';
+                angleCtx.lineWidth = 2;
+                angleCtx.beginPath();
+                
+                simulationState.angleDataPoints.forEach((point, index) => {
+                    const x = (point.time - minTime) * timeScale;
+                    const y = height/2 - point.angle * angleScale / 2; // Skala 1/2 agar muat
+                    
+                    if (index === 0) {
+                        angleCtx.moveTo(x, y);
+                    } else {
+                        angleCtx.lineTo(x, y);
+                    }
+                });
+                
+                angleCtx.stroke();
+            }
+        }
+        
+        // Gambar grafik energi
+        function drawEnergyGraph() {
+            if (!energyCtx || simulationState.energyDataPoints.length < 2) return;
+            
+            const width = energyGraph.width;
+            const height = energyGraph.height;
+            
+            // Clear grafik
+            energyCtx.clearRect(0, 0, width, height);
+            
+            // Gambar grid
+            energyCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            energyCtx.lineWidth = 1;
+            
+            // Grid vertikal (waktu)
+            for (let i = 0; i <= 10; i++) {
+                const x = (i / 10) * width;
+                energyCtx.beginPath();
+                energyCtx.moveTo(x, 0);
+                energyCtx.lineTo(x, height);
+                energyCtx.stroke();
+            }
+            
+            // Grid horizontal (energi)
+            for (let i = 0; i <= 5; i++) {
+                const y = (i / 5) * height;
+                energyCtx.beginPath();
+                energyCtx.moveTo(0, y);
+                energyCtx.lineTo(width, y);
+                energyCtx.stroke();
+            }
+            
+            // Sumbu
+            energyCtx.strokeStyle = '#00b4d8';
+            energyCtx.lineWidth = 2;
+            
+            // Sumbu X (waktu)
+            energyCtx.beginPath();
+            energyCtx.moveTo(0, height);
+            energyCtx.lineTo(width, height);
+            energyCtx.stroke();
+            
+            // Sumbu Y (energi)
+            energyCtx.beginPath();
+            energyCtx.moveTo(0, 0);
+            energyCtx.lineTo(0, height);
+            energyCtx.stroke();
+            
+            // Label sumbu
+            energyCtx.fillStyle = '#90e0ef';
+            energyCtx.font = '12px Arial';
+            energyCtx.fillText('Energi (J)', 5, 15);
+            energyCtx.fillText('Waktu (s)', width - 60, height - 5);
+            
+            // Gambar data
+            if (simulationState.energyDataPoints.length >= 2) {
+                // Tentukan rentang waktu dan energi maksimum
+                const maxTime = Math.max(...simulationState.energyDataPoints.map(p => p.time));
+                const minTime = Math.max(0, maxTime - 10);
+                const maxEnergy = Math.max(...simulationState.energyDataPoints.map(p => Math.max(p.ep, p.ek, p.ed, p.et)));
+                
+                // Skala
+                const timeScale = width / (maxTime - minTime);
+                const energyScale = height / maxEnergy;
+                
+                // Gambar garis untuk setiap jenis energi
+                const energyTypes = [
+                    { key: 'ep', color: '#2ecc71', label: 'EP' },
+                    { key: 'ek', color: '#e74c3c', label: 'EK' },
+                    { key: 'ed', color: '#f39c12', label: 'Ed' },
+                    { key: 'et', color: '#3498db', label: 'ET' }
+                ];
+                
+                energyTypes.forEach(type => {
+                    energyCtx.strokeStyle = type.color;
+                    energyCtx.lineWidth = 2;
+                    energyCtx.beginPath();
+                    
+                    simulationState.energyDataPoints.forEach((point, index) => {
+                        const x = (point.time - minTime) * timeScale;
+                        const y = height - point[type.key] * energyScale;
+                        
+                        if (index === 0) {
+                            energyCtx.moveTo(x, y);
+                        } else {
+                            energyCtx.lineTo(x, y);
+                        }
+                    });
+                    
+                    energyCtx.stroke();
+                });
+            }
+            
+            // Legenda
+            const legendItems = [
+                { color: '#2ecc71', label: 'EP' },
+                { color: '#e74c3c', label: 'EK' },
+                { color: '#f39c12', label: 'Ed' },
+                { color: '#3498db', label: 'ET' }
+            ];
+            
+            legendItems.forEach((item, index) => {
+                energyCtx.fillStyle = item.color;
+                energyCtx.fillRect(width - 80, 10 + index * 15, 10, 10);
+                energyCtx.fillStyle = '#90e0ef';
+                energyCtx.font = '10px Arial';
+                energyCtx.fillText(item.label, width - 65, 18 + index * 15);
+            });
+        }
+        
+        // Update display simulasi tunggal
+        function updateDisplay() {
+            const pendulum = pendulum1.isActive ? pendulum1 : pendulum2;
+            const gravity = simulationState.gravity;
+            
+            // Hitung periode teoritis (untuk sudut kecil dan gravitasi > 0)
+            const periodTheoretical = gravity > 0 ? 2 * PI * Math.sqrt(pendulum.length / gravity) : 0;
+            periodValue.textContent = periodTheoretical.toFixed(2) + ' s';
+            
+            // Hitung frekuensi teoritis
+            const frequencyTheoretical = periodTheoretical > 0 ? 1 / periodTheoretical : 0;
+            frequencyValue.textContent = frequencyTheoretical.toFixed(2) + ' Hz';
+            
+            // Hitung kecepatan maksimum teoritis
+            const height = pendulum.length * (1 - Math.cos(pendulum.angle));
+            const maxVelocityTheoretical = gravity > 0 ? Math.sqrt(2 * gravity * height) : 0;
+            maxVelocityValue.textContent = maxVelocityTheoretical.toFixed(2) + ' m/s';
+            
+            // Update status
+            simulationStatus.textContent = simulationState.isRunning ? 
+                (simulationState.isPaused ? 'Jeda' : 'Berjalan') : 'Berhenti';
+            
+            // Update nilai real-time
+            currentAngle.textContent = (pendulum.angle * RAD_TO_DEG).toFixed(1) + '°';
+            currentVelocity.textContent = (pendulum.angularVelocity * pendulum.length).toFixed(2) + ' m/s';
+            
+            // Hitung energi real-time
+            const currentHeight = pendulum.length * (1 - Math.cos(pendulum.angle));
+            const potentialEnergyValue = pendulum.mass * gravity * currentHeight;
+            const kineticEnergyValue = 0.5 * pendulum.mass * Math.pow(pendulum.angularVelocity * pendulum.length, 2);
+            
+            potentialEnergy.textContent = potentialEnergyValue.toFixed(2) + ' J';
+            kineticEnergy.textContent = kineticEnergyValue.toFixed(2) + ' J';
+            
+            // Update energi hilang di mode perbandingan
+            compLostEnergy1.textContent = pendulum1.dissipatedEnergy.toFixed(2) + ' J';
+            compLostEnergy2.textContent = pendulum2.dissipatedEnergy.toFixed(2) + ' J';
+            sharedCompLostEnergy1.textContent = pendulum1.dissipatedEnergy.toFixed(2) + ' J';
+            sharedCompLostEnergy2.textContent = pendulum2.dissipatedEnergy.toFixed(2) + ' J';
+        }
+        
+        // ===============================
+        // MODE PERBANDINGAN DENGAN GRAVITASI SLIDER
+        // ===============================
+        
+        // Mulai simulasi perbandingan
+        function startComparisonSimulation() {
+            comparisonState.isRunning = true;
+            comparisonState.isPaused = false;
+            comparisonState.time = 0;
+            comparisonState.lastTime = performance.now();
+            
+            // Reset trail
+            pendulum1.trailPoints = [];
+            pendulum2.trailPoints = [];
+            
+            // Reset kecepatan sudut
+            pendulum1.angularVelocity = 0;
+            pendulum2.angularVelocity = 0;
+            
+            // Reset energi hilang
+            pendulum1.dissipatedEnergy = 0;
+            pendulum2.dissipatedEnergy = 0;
+            
+            // Hitung energi awal
+            const gravity = comparisonState.gravity;
+            const height1 = pendulum1.length * (1 - Math.cos(pendulum1.angle));
+            const height2 = pendulum2.length * (1 - Math.cos(pendulum2.angle));
+            pendulum1.initialEnergy = pendulum1.mass * gravity * height1;
+            pendulum2.initialEnergy = pendulum2.mass * gravity * height2;
+            
+            // Mulai animasi
+            cancelAnimationFrame(comparisonAnimationFrameId);
+            comparisonAnimationFrameId = requestAnimationFrame(animateComparison);
+        }
+        
+        // Jeda simulasi perbandingan
+        function pauseComparisonSimulation() {
+            comparisonState.isPaused = true;
+        }
+        
+        // Lanjutkan simulasi perbandingan
+        function resumeComparisonSimulation() {
+            comparisonState.isPaused = false;
+            comparisonState.lastTime = performance.now();
+            comparisonAnimationFrameId = requestAnimationFrame(animateComparison);
+        }
+        
+        // Reset simulasi perbandingan
+        function resetComparisonSimulation() {
+            comparisonState.isRunning = false;
+            comparisonState.isPaused = false;
+            comparisonState.time = 0;
+            
+            // Reset trail
+            pendulum1.trailPoints = [];
+            pendulum2.trailPoints = [];
+            
+            // Reset kecepatan sudut
+            pendulum1.angularVelocity = 0;
+            pendulum2.angularVelocity = 0;
+            
+            // Reset energi hilang
+            pendulum1.dissipatedEnergy = 0;
+            pendulum2.dissipatedEnergy = 0;
+            
+            // Reset sudut ke nilai slider
+            pendulum1.angle = parseFloat(compAngle1Slider.value) * DEG_TO_RAD;
+            pendulum2.angle = parseFloat(compAngle2Slider.value) * DEG_TO_RAD;
+            
+            // Batalkan animasi
+            cancelAnimationFrame(comparisonAnimationFrameId);
+            
+            // Gambar ulang
+            updateComparisonSimulation();
+        }
+        
+        // Sinkronkan kedua pendulum
+        function syncPendulums() {
+            // Reset waktu
+            comparisonState.time = 0;
+            comparisonState.lastTime = performance.now();
+            
+            // Reset kecepatan
+            pendulum1.angularVelocity = 0;
+            pendulum2.angularVelocity = 0;
+            
+            // Mulai simulasi jika belum berjalan
+            if (!comparisonState.isRunning) {
+                startComparisonSimulation();
+            } else if (comparisonState.isPaused) {
+                resumeComparisonSimulation();
+            }
+        }
+        
+        // Loop animasi mode perbandingan dengan gravitasi slider
+        function animateComparison() {
+            if (!comparisonState.isRunning || comparisonState.isPaused) return;
+            
+            const currentTime = performance.now();
+            const deltaTime = (currentTime - comparisonState.lastTime) / 1000;
+            comparisonState.lastTime = currentTime;
+            
+            // Update waktu
+            comparisonState.time += deltaTime;
+            
+            // Update fisika untuk kedua pendulum
+            updateComparisonPhysics(deltaTime);
+            
+            // Gambar ulang
+            updateComparisonSimulation();
+            
+            // Update display energi hilang
+            compLostEnergy1.textContent = pendulum1.dissipatedEnergy.toFixed(2) + ' J';
+            compLostEnergy2.textContent = pendulum2.dissipatedEnergy.toFixed(2) + ' J';
+            sharedCompLostEnergy1.textContent = pendulum1.dissipatedEnergy.toFixed(2) + ' J';
+            sharedCompLostEnergy2.textContent = pendulum2.dissipatedEnergy.toFixed(2) + ' J';
+            
+            // Lanjutkan animasi
+            comparisonAnimationFrameId = requestAnimationFrame(animateComparison);
+        }
+        
+        // Update fisika untuk mode perbandingan dengan gravitasi slider
+        function updateComparisonPhysics(deltaTime) {
+            // Batasi deltaTime untuk stabilitas
+            deltaTime = Math.min(deltaTime, 0.05);
+            
+            // Update kedua pendulum
+            updateSingleComparisonPhysics(pendulum1, deltaTime);
+            updateSingleComparisonPhysics(pendulum2, deltaTime);
+        }
+        
+        // Update fisika untuk satu pendulum di mode perbandingan dengan gravitasi slider
+        function updateSingleComparisonPhysics(pendulum, deltaTime) {
+            const gravity = comparisonState.gravity;
+            
+            // Hitung percepatan sudut
+            let angularAcceleration = 0;
+            
+            if (gravity > 0) {
+                angularAcceleration = -(gravity / pendulum.length) * Math.sin(pendulum.angle);
+            }
+            
+            // Tambahkan redaman jika ada nilai redaman
+            if (pendulum.damping > 0) {
+                angularAcceleration -= pendulum.damping * pendulum.angularVelocity;
+            }
+            
+            // Update kecepatan sudut
+            pendulum.angularVelocity += angularAcceleration * deltaTime;
+            
+            // Update sudut
+            pendulum.angle += pendulum.angularVelocity * deltaTime;
+            
+            // Hitung energi yang hilang karena redaman
+            if (pendulum.damping > 0) {
+                // Energi yang hilang = kerja yang dilakukan oleh gaya redaman
+                const torqueDamping = pendulum.damping * pendulum.angularVelocity * pendulum.length * pendulum.length;
+                const workDamping = torqueDamping * Math.abs(pendulum.angularVelocity) * deltaTime;
+                pendulum.dissipatedEnergy += workDamping;
+            }
+            
+            // Tambah trail (SELALU DITAMBAHKAN)
+            let container, pivotX, scale;
+            
+            if (pivotSeparate.checked) {
+                container = pendulum === pendulum1 ? comparisonArea1 : comparisonArea2;
+                scale = getComparisonScale(container, pendulum.length);
+                pivotX = container.clientWidth / 2;
+            } else {
+                // Untuk poros sama
+                const container = document.querySelector('.shared-pivot-container');
+                const maxLength = Math.max(pendulum1.length, pendulum2.length);
+                scale = Math.min(container.clientWidth * 0.4, container.clientHeight * 0.8) / maxLength;
+                pivotX = container.clientWidth / 2;
+            }
+            
+            const bobX = Math.sin(pendulum.angle) * pendulum.length * scale;
+            const bobY = Math.cos(pendulum.angle) * pendulum.length * scale;
+            
+            pendulum.trailPoints.push({
+                x: pivotX + bobX,
+                y: bobY,
+                time: comparisonState.time
+            });
+            
+            // Hapus trail points yang sudah lama (tetap simpan trail)
+            const trailLifetime = 3; // detik
+            pendulum.trailPoints = pendulum.trailPoints.filter(
+                point => comparisonState.time - point.time < trailLifetime
+            );
+        }
+        
+        // ===============================
+        // VISUALISASI MODE PERBANDINGAN DENGAN VEKTOR DAN TRAIL (SELALU AKTIF)
+        // ===============================
+        
+        // Gambar pendulum untuk mode perbandingan (poros terpisah) dengan vektor gaya dan trail
+        function drawComparisonPendulum(pendulumId) {
+            const pendulum = pendulumId === 1 ? pendulum1 : pendulum2;
+            const container = pendulumId === 1 ? comparisonPendulum1 : comparisonPendulum2;
+            const area = pendulumId === 1 ? comparisonArea1 : comparisonArea2;
+            
+            // Kosongkan container
+            container.innerHTML = '';
+            
+            // Hitung posisi dalam pixel
+            const containerWidth = area.clientWidth;
+            const containerHeight = area.clientHeight;
+            
+            // Skala
+            const scale = getComparisonScale(area, pendulum.length);
+            
+            // Posisi pivot (tengah)
+            const pivotX = containerWidth / 2;
+            const pivotY = 0;
+            
+            // Posisi beban
+            const bobX = pivotX + Math.sin(pendulum.angle) * pendulum.length * scale;
+            const bobY = pivotY + Math.cos(pendulum.angle) * pendulum.length * scale;
+            
+            // Panjang tali dalam pixel
+            const stringLength = Math.sqrt(Math.pow(bobX - pivotX, 2) + Math.pow(bobY - pivotY, 2));
+            
+            // Buat group untuk pendulum
+            const group = document.createElement('div');
+            group.className = `pendulum-group ${pendulumId === 1 ? '' : 'pendulum-2'}`;
+            group.style.left = `${pivotX}px`;
+            group.style.top = `${pivotY}px`;
+            group.style.transform = `rotate(${pendulum.angle * RAD_TO_DEG}deg)`;
+            
+            // Gambar pivot point
+            const pivot = document.createElement('div');
+            pivot.className = 'pivot-point';
+            pivot.style.left = '0px';
+            pivot.style.top = '0px';
+            group.appendChild(pivot);
+            
+            // Gambar tali
+            const string = document.createElement('div');
+            string.className = 'string';
+            string.style.left = '0px';
+            string.style.top = '0px';
+            string.style.height = `${stringLength}px`;
+            string.style.backgroundColor = pendulumId === 1 ? '#90e0ef' : '#3498db';
+            group.appendChild(string);
+            
+            // Ukuran beban berdasarkan massa
+            const bobSize = 20 + pendulum.mass * 4;
+            
+            // Gambar beban
+            const bob = document.createElement('div');
+            bob.className = 'bob';
+            bob.style.left = '0px';
+            bob.style.top = `${stringLength}px`;
+            bob.style.width = `${bobSize}px`;
+            bob.style.height = `${bobSize}px`;
+            bob.style.background = pendulumId === 1 ? 
+                'radial-gradient(circle at 30% 30%, #e74c3c, #c0392b)' : 
+                'radial-gradient(circle at 30% 30%, #3498db, #2980b9)';
+            
+            const bobLabel = document.createElement('div');
+            bobLabel.className = 'bob-label';
+            bobLabel.textContent = `${pendulum.mass.toFixed(1)} kg`;
+            bob.appendChild(bobLabel);
+            
+            group.appendChild(bob);
+            
+            // Gambar vektor gaya (SELALU DITAMPILKAN)
+            drawComparisonForceVectors(group, pendulum, bobX, bobY, pivotX, pivotY, scale, pendulumId);
+            
+            // Gambar trail (SELALU DITAMPILKAN)
+            if (pendulum.trailPoints.length > 0) {
+                pendulum.trailPoints.forEach(point => {
+                    const trail = document.createElement('div');
+                    trail.className = `trail ${pendulumId === 1 ? '' : 'trail-2'}`;
+                    trail.style.left = `${point.x - pivotX}px`;
+                    trail.style.top = `${point.y}px`;
+                    
+                    // Opacity berdasarkan usia
+                    const age = comparisonState.time - point.time;
+                    const opacity = 1 - (age / 3);
+                    trail.style.opacity = Math.max(0, opacity);
+                    
+                    group.appendChild(trail);
+                });
+            }
+            
+            container.appendChild(group);
+        }
+        
+        // Gambar vektor gaya untuk mode perbandingan (SELALU DITAMPILKAN)
+        function drawComparisonForceVectors(group, pendulum, bobX, bobY, pivotX, pivotY, scale, pendulumId) {
+            const gravity = comparisonState.gravity;
+            
+            // Gambar vektor jika gravitasi > 0
+            if (gravity > 0 && Math.abs(pendulum.angle) > 0.05) {
+                const vectorScale = 0.6;
+                
+                // Gaya berat (mg) - selalu ke bawah
+                const gravityForce = pendulum.mass * gravity;
+                if (gravityForce > 0) {
+                    const gravityVector = document.createElement('div');
+                    gravityVector.className = 'force-vector';
+                    gravityVector.style.position = 'absolute';
+                    gravityVector.style.left = `${bobX - pivotX}px`;
+                    gravityVector.style.top = `${bobY - pivotY}px`;
+                    gravityVector.style.width = '2px';
+                    gravityVector.style.height = `${gravityForce * vectorScale * 5}px`;
+                    gravityVector.style.backgroundColor = '#00b4d8';
+                    gravityVector.style.transformOrigin = 'top center';
+                    gravityVector.style.transform = 'rotate(180deg)';
+                    group.appendChild(gravityVector);
+                }
+                
+                // Gaya gesek (jika ada redaman dan kecepatan cukup besar)
+                if (pendulum.damping > 0 && Math.abs(pendulum.angularVelocity) > 0.01) {
+                    const frictionForce = pendulum.damping * pendulum.angularVelocity * pendulum.length;
+                    const frictionVector = document.createElement('div');
+                    frictionVector.className = 'force-vector';
+                    frictionVector.style.position = 'absolute';
+                    frictionVector.style.left = `${bobX - pivotX}px`;
+                    frictionVector.style.top = `${bobY - pivotY}px`;
+                    frictionVector.style.width = '2px';
+                    frictionVector.style.height = `${Math.abs(frictionForce) * vectorScale * 10}px`;
+                    frictionVector.style.backgroundColor = '#e63946';
+                    frictionVector.style.transformOrigin = 'top center';
+                    
+                    // Arah berlawanan dengan kecepatan
+                    const frictionAngle = pendulum.angle + (pendulum.angularVelocity > 0 ? Math.PI/2 : -Math.PI/2);
+                    frictionVector.style.transform = `rotate(${frictionAngle * RAD_TO_DEG}deg)`;
+                    frictionVector.style.borderStyle = 'dashed';
+                    frictionVector.style.borderWidth = '1px';
+                    frictionVector.style.borderColor = '#e63946';
+                    group.appendChild(frictionVector);
+                }
+            }
+        }
+        
+        // Gambar pendulum dengan poros sama dengan vektor gaya dan trail
+        function drawSharedPivotPendulums() {
+            // Kosongkan container
+            sharedPendulumContainer.innerHTML = '';
+            
+            // Hitung posisi dalam pixel
+            const container = document.querySelector('.shared-pivot-container');
+            const containerWidth = container.clientWidth;
+            const containerHeight = container.clientHeight;
+            
+            // Skala berdasarkan panjang terpanjang
+            const maxLength = Math.max(pendulum1.length, pendulum2.length);
+            const scale = Math.min(containerWidth * 0.4, containerHeight * 0.8) / maxLength;
+            
+            // Posisi pivot (tengah)
+            const pivotX = containerWidth / 2;
+            const pivotY = 0;
+            
+            // Gambar kedua pendulum
+            drawSharedPendulum(pendulum1, 1, pivotX, pivotY, scale);
+            drawSharedPendulum(pendulum2, 2, pivotX, pivotY, scale);
+        }
+        
+        // Gambar satu pendulum di container poros sama dengan vektor gaya dan trail
+        function drawSharedPendulum(pendulum, pendulumId, pivotX, pivotY, scale) {
+            // Posisi beban
+            const bobX = pivotX + Math.sin(pendulum.angle) * pendulum.length * scale;
+            const bobY = pivotY + Math.cos(pendulum.angle) * pendulum.length * scale;
+            
+            // Panjang tali dalam pixel
+            const stringLength = Math.sqrt(Math.pow(bobX - pivotX, 2) + Math.pow(bobY - pivotY, 2));
+            
+            // Buat group untuk pendulum
+            const group = document.createElement('div');
+            group.className = `pendulum-group ${pendulumId === 1 ? '' : 'pendulum-2'}`;
+            group.style.left = `${pivotX}px`;
+            group.style.top = `${pivotY}px`;
+            group.style.transform = `rotate(${pendulum.angle * RAD_TO_DEG}deg)`;
+            
+            // Gambar pivot point (hanya untuk pendulum pertama)
+            if (pendulumId === 1) {
+                const pivot = document.createElement('div');
+                pivot.className = 'pivot-point';
+                pivot.style.left = '0px';
+                pivot.style.top = '0px';
+                group.appendChild(pivot);
+            }
+            
+            // Gambar tali
+            const string = document.createElement('div');
+            string.className = 'string';
+            string.style.left = '0px';
+            string.style.top = '0px';
+            string.style.height = `${stringLength}px`;
+            string.style.backgroundColor = pendulumId === 1 ? '#90e0ef' : '#3498db';
+            group.appendChild(string);
+            
+            // Ukuran beban berdasarkan massa
+            const bobSize = 20 + pendulum.mass * 4;
+            
+            // Gambar beban
+            const bob = document.createElement('div');
+            bob.className = 'bob';
+            bob.style.left = '0px';
+            bob.style.top = `${stringLength}px`;
+            bob.style.width = `${bobSize}px`;
+            bob.style.height = `${bobSize}px`;
+            bob.style.background = pendulumId === 1 ? 
+                'radial-gradient(circle at 30% 30%, #e74c3c, #c0392b)' : 
+                'radial-gradient(circle at 30% 30%, #3498db, #2980b9)';
+            
+            const bobLabel = document.createElement('div');
+            bobLabel.className = 'bob-label';
+            bobLabel.textContent = `${pendulum.mass.toFixed(1)} kg`;
+            bob.appendChild(bobLabel);
+            
+            group.appendChild(bob);
+            
+            // Gambar vektor gaya (SELALU DITAMPILKAN)
+            drawSharedForceVectors(group, pendulum, bobX, bobY, pivotX, pivotY, scale, pendulumId);
+            
+            // Gambar trail (SELALU DITAMPILKAN)
+            if (pendulum.trailPoints.length > 0) {
+                pendulum.trailPoints.forEach(point => {
+                    const trail = document.createElement('div');
+                    trail.className = `trail ${pendulumId === 1 ? '' : 'trail-2'}`;
+                    trail.style.left = `${point.x - pivotX}px`;
+                    trail.style.top = `${point.y}px`;
+                    
+                    // Opacity berdasarkan usia
+                    const age = comparisonState.time - point.time;
+                    const opacity = 1 - (age / 3);
+                    trail.style.opacity = Math.max(0, opacity);
+                    
+                    group.appendChild(trail);
+                });
+            }
+            
+            sharedPendulumContainer.appendChild(group);
+        }
+        
+        // Gambar vektor gaya untuk mode poros sama (SELALU DITAMPILKAN)
+        function drawSharedForceVectors(group, pendulum, bobX, bobY, pivotX, pivotY, scale, pendulumId) {
+            const gravity = comparisonState.gravity;
+            
+            // Hanya gambar vektor gesek untuk menghindari clutter
+            if (gravity > 0 && pendulum.damping > 0 && Math.abs(pendulum.angularVelocity) > 0.01) {
+                // Gambar gaya gesek (karena paling penting untuk perbandingan)
+                const frictionForce = pendulum.damping * pendulum.angularVelocity * pendulum.length;
+                const frictionVector = document.createElement('div');
+                frictionVector.className = 'force-vector';
+                frictionVector.style.position = 'absolute';
+                frictionVector.style.left = `${bobX - pivotX}px`;
+                frictionVector.style.top = `${bobY - pivotY}px`;
+                frictionVector.style.width = '2px';
+                frictionVector.style.height = `${Math.abs(frictionForce) * scale * 15}px`;
+                frictionVector.style.backgroundColor = pendulumId === 1 ? '#e63946' : '#ff6b6b';
+                frictionVector.style.transformOrigin = 'top center';
+                
+                // Arah berlawanan dengan kecepatan
+                const frictionAngle = pendulum.angle + (pendulum.angularVelocity > 0 ? Math.PI/2 : -Math.PI/2);
+                frictionVector.style.transform = `rotate(${frictionAngle * RAD_TO_DEG}deg)`;
+                frictionVector.style.borderStyle = 'dashed';
+                frictionVector.style.borderWidth = '1px';
+                frictionVector.style.borderColor = pendulumId === 1 ? '#e63946' : '#ff6b6b';
+                group.appendChild(frictionVector);
+            }
+        }
+        
+        // Dapatkan skala untuk mode perbandingan
+        function getComparisonScale(container, length) {
+            const containerWidth = container.clientWidth;
+            const containerHeight = container.clientHeight;
+            return Math.min(containerWidth * 0.4, containerHeight * 0.8) / length;
+        }
+        
+        // Update tampilan mode perbandingan
+        function updateComparisonSimulation() {
+            if (pivotSeparate.checked) {
+                drawComparisonPendulum(1);
+                drawComparisonPendulum(2);
+            } else {
+                drawSharedPivotPendulums();
+            }
+        }
+        
+        // ===============================
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        // ===============================
+        
+        window.addEventListener('DOMContentLoaded', function() {
+            initSimulation();
+            setupGraphs();
+            setupComparisonEventListeners();
+            updateAllDampingStatus();
+            updateComparisonSimulation();
+            
+            // Set pendulum aktif
+            pendulum1.isActive = true;
+            pendulum2.isActive = false;
+            
+            // Update nilai awal slider
+            damping1Value.textContent = pendulum1.damping.toFixed(3);
+            damping2Value.textContent = pendulum2.damping.toFixed(3);
+            compDamping1Value.textContent = pendulum1.damping.toFixed(3);
+            compDamping2Value.textContent = pendulum2.damping.toFixed(3);
+            gravityValue.textContent = simulationState.gravity.toFixed(1) + ' m/s²';
+            compGravityValue.textContent = comparisonState.gravity.toFixed(1) + ' m/s²';
+            
+            compDamping1.textContent = pendulum1.damping.toFixed(3) + ' s⁻¹';
+            compDamping2.textContent = pendulum2.damping.toFixed(3) + ' s⁻¹';
+            sharedCompDamping1.textContent = pendulum1.damping.toFixed(3) + ' s⁻¹';
+            sharedCompDamping2.textContent = pendulum2.damping.toFixed(3) + ' s⁻¹';
+        });
+        
+        // Handle resize
+        window.addEventListener('resize', function() {
+            setupGraphs();
+            drawAngleGraph();
+            drawEnergyGraph();
+            updateComparisonSimulation();
+        });
+    </script>
+</body>
+</html>

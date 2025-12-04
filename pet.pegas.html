@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Massa dan Pegas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
+            color: #e0e1dd;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #00b4d8;
+            text-shadow: 0 2px 8px rgba(0, 180, 216, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            color: #e0e1dd;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+            margin: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tab-btn:hover {
+            background-color: rgba(0, 180, 216, 0.1);
+        }
+        
+        .tab-btn.active {
+            background-color: #0077b6;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 119, 182, 0.3);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .simulation-section {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #00b4d8;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .simulation-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .canvas-container {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        #simulationCanvas {
+            display: block;
+            width: 100%;
+            height: 500px;
+            background-color: #0d1b2a;
+        }
+        
+        .controls {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #00b4d8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider-container {
+            margin-bottom: 18px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .slider-label span:last-child {
+            background-color: rgba(0, 180, 216, 0.2);
+            padding: 3px 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #90e0ef;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #0077b6;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+            border: 2px solid #90e0ef;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #0096c7;
+            transform: scale(1.1);
+        }
+        
+        .speed-control {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+        
+        .speed-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .speed-btn {
+            flex: 1;
+            min-width: 70px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: rgba(0, 180, 216, 0.2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .speed-btn:hover {
+            background-color: rgba(0, 180, 216, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .speed-btn.active {
+            background-color: #0077b6;
+            box-shadow: 0 4px 8px rgba(0, 119, 182, 0.3);
+        }
+        
+        .buttons-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            background-color: #0077b6;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background-color: #0096c7;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.reset {
+            background-color: #e63946;
+        }
+        
+        button.reset:hover {
+            background-color: #ef233c;
+        }
+        
+        .data-display {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+        
+        .data-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #00b4d8;
+            text-align: center;
+        }
+        
+        .data-values {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .data-item {
+            background-color: rgba(0, 180, 216, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(0, 180, 216, 0.2);
+        }
+        
+        .data-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #90e0ef;
+        }
+        
+        .data-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        .concept-section {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .concept-content {
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+        
+        .concept-content h3 {
+            color: #00b4d8;
+            margin: 25px 0 15px 0;
+            font-size: 1.5rem;
+        }
+        
+        .concept-content p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .formula {
+            background-color: rgba(0, 180, 216, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #0077b6;
+        }
+        
+        .formula h4 {
+            color: #90e0ef;
+            margin-bottom: 10px;
+        }
+        
+        .formula p {
+            font-family: 'Cambria', serif;
+            font-size: 1.3rem;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .concept-content ul, .concept-content ol {
+            padding-left: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .concept-content li {
+            margin-bottom: 10px;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .simulation-area {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .tab-btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-weight-hanging"></i> Simulasi Massa dan Pegas</h1>
+            <p class="subtitle">Simulasi interaktif gerak harmonik sederhana berdasarkan Hukum Hooke. Ubah parameter dan amati efeknya pada sistem massa-pegas.</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab1">
+                <i class="fas fa-play-circle"></i> Simulasi
+            </button>
+            <button class="tab-btn" data-tab="tab2">
+                <i class="fas fa-book-open"></i> Konsep Materi
+            </button>
+        </div>
+        
+        <!-- Tab 1: Simulasi -->
+        <div id="tab1" class="tab-content active">
+            <div class="simulation-section">
+                <h2 class="section-title"><i class="fas fa-cogs"></i> Simulasi Sistem Massa-Pegas</h2>
+                
+                <div class="simulation-area">
+                    <div class="canvas-container">
+                        <canvas id="simulationCanvas"></canvas>
+                    </div>
+                    
+                    <div class="controls">
+                        <div class="control-group">
+                            <h3 class="control-title"><i class="fas fa-sliders-h"></i> Parameter Sistem</h3>
+                            
+                            <div class="slider-container">
+                                <div class="slider-label">
+                                    <span>Massa Benda (kg)</span>
+                                    <span id="massValue">2.0</span>
+                                </div>
+                                <input type="range" id="massSlider" min="0.5" max="10.0" step="0.1" value="2.0">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <div class="slider-label">
+                                    <span>Konstanta Pegas (N/m)</span>
+                                    <span id="springValue">80</span>
+                                </div>
+                                <input type="range" id="springSlider" min="20" max="200" step="5" value="80">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <div class="slider-label">
+                                    <span>Redaman</span>
+                                    <span id="dampingValue">0.02</span>
+                                </div>
+                                <input type="range" id="dampingSlider" min="0" max="0.1" step="0.005" value="0.02">
+                            </div>
+                            
+                            <div class="slider-container">
+                                <div class="slider-label">
+                                    <span>Simpangan Awal (m)</span>
+                                    <span id="displacementValue">0.5</span>
+                                </div>
+                                <input type="range" id="displacementSlider" min="0.1" max="1.0" step="0.05" value="0.5">
+                            </div>
+                        </div>
+                        
+                        <div class="speed-control">
+                            <h3 class="control-title"><i class="fas fa-tachometer-alt"></i> Kecepatan Simulasi</h3>
+                            <div class="slider-container">
+                                <div class="slider-label">
+                                    <span>Kecepatan Waktu</span>
+                                    <span id="timeScaleValue">1.0x</span>
+                                </div>
+                                <input type="range" id="timeScaleSlider" min="0.1" max="3.0" step="0.1" value="1.0">
+                            </div>
+                            <div class="speed-buttons">
+                                <button class="speed-btn active" data-speed="0.5">0.5x</button>
+                                <button class="speed-btn" data-speed="1.0">1x</button>
+                                <button class="speed-btn" data-speed="2.0">2x</button>
+                                <button class="speed-btn" data-speed="3.0">3x</button>
+                            </div>
+                        </div>
+                        
+                        <div class="buttons-container">
+                            <button id="startBtn">
+                                <i class="fas fa-play"></i> Mulai
+                            </button>
+                            <button id="pauseBtn">
+                                <i class="fas fa-pause"></i> Jeda
+                            </button>
+                            <button id="resetBtn" class="reset">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                        
+                        <div class="data-display">
+                            <h3 class="data-title"><i class="fas fa-chart-line"></i> Data Real-time</h3>
+                            <div class="data-values">
+                                <div class="data-item">
+                                    <div class="data-value" id="positionValue">0.500</div>
+                                    <div class="data-label">Posisi (m)</div>
+                                </div>
+                                <div class="data-item">
+                                    <div class="data-value" id="velocityValue">0.000</div>
+                                    <div class="data-label">Kecepatan (m/s)</div>
+                                </div>
+                                <div class="data-item">
+                                    <div class="data-value" id="accelerationValue">0.000</div>
+                                    <div class="data-label">Percepatan (m/s²)</div>
+                                </div>
+                                <div class="data-item">
+                                    <div class="data-value" id="periodValue">1.000</div>
+                                    <div class="data-label">Periode (s)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="instructions">
+                    <p><i class="fas fa-info-circle"></i> <strong>Petunjuk:</strong> 
+                    Atur parameter massa, konstanta pegas, redaman, dan simpangan awal menggunakan slider. 
+                    Gunakan kontrol kecepatan untuk memperlambat atau mempercepat simulasi. 
+                    Amati hubungan antara periode dengan massa dan konstanta pegas.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 2: Konsep Materi -->
+        <div id="tab2" class="tab-content">
+            <div class="concept-section">
+                <h2 class="section-title"><i class="fas fa-graduation-cap"></i> Konsep Fisika: Gerak Harmonik Sederhana</h2>
+                
+                <div class="concept-content">
+                    <p>Gerak harmonik sederhana adalah gerak periodik di mana gaya pemulih (restoring force) berbanding lurus dengan simpangan dan selalu mengarah ke posisi setimbang. Sistem massa-pegas adalah contoh klasik gerak harmonik sederhana.</p>
+                    
+                    <div class="formula">
+                        <h4><i class="fas fa-calculator"></i> Hukum Hooke</h4>
+                        <p>F = -k · x</p>
+                        <p>dimana: F = gaya pemulih (N), k = konstanta pegas (N/m), x = simpangan dari posisi setimbang (m)</p>
+                    </div>
+                    
+                    <h3><i class="fas fa-running"></i> Persamaan Gerak Harmonik Sederhana</h3>
+                    <p>Untuk sistem massa-pegas, persamaan geraknya berasal dari hukum Newton kedua:</p>
+                    
+                    <div class="formula">
+                        <p>m · a = -k · x</p>
+                        <p>Karena a = d²x/dt², maka:</p>
+                        <p>m · (d²x/dt²) = -k · x</p>
+                        <p>d²x/dt² + (k/m) · x = 0</p>
+                    </div>
+                    
+                    <p>Solusi persamaan diferensial ini adalah:</p>
+                    
+                    <div class="formula">
+                        <p>x(t) = A · cos(ωt + φ)</p>
+                        <p>dimana: A = amplitudo, ω = frekuensi angular, φ = fase awal</p>
+                    </div>
+                    
+                    <h3><i class="fas fa-cogs"></i> Parameter Penting</h3>
+                    <ul>
+                        <li><strong>Frekuensi angular (ω)</strong>: ω = √(k/m)</li>
+                        <li><strong>Periode (T)</strong>: T = 2π/ω = 2π√(m/k)</li>
+                        <li><strong>Frekuensi (f)</strong>: f = 1/T = (1/2π)√(k/m)</li>
+                        <li><strong>Energi potensial pegas</strong>: U = ½ k x²</li>
+                        <li><strong>Energi kinetik massa</strong>: K = ½ m v²</li>
+                        <li><strong>Energi total</strong>: E = U + K = ½ k A² (kekal jika tidak ada redaman)</li>
+                    </ul>
+                    
+                    <h3><i class="fas fa-tachometer-alt"></i> Redaman (Damping)</h3>
+                    <p>Dalam sistem nyata, selalu ada gaya hambat yang menyebabkan amplitudo berkurang secara bertahap. Gaya redaman biasanya sebanding dengan kecepatan:</p>
+                    
+                    <div class="formula">
+                        <p>F<sub>damping</sub> = -b · v</p>
+                        <p>dimana: b = koefisien redaman, v = kecepatan</p>
+                    </div>
+                    
+                    <p>Dengan redaman, persamaan gerak menjadi:</p>
+                    
+                    <div class="formula">
+                        <p>m · (d²x/dt²) + b · (dx/dt) + k · x = 0</p>
+                    </div>
+                    
+                    <h3><i class="fas fa-lightbulb"></i> Eksperimen Virtual</h3>
+                    <p>Gunakan simulasi ini untuk mengamati:</p>
+                    <ol>
+                        <li><strong>Hubungan massa-periode</strong>: Saat massa bertambah, periode osilasi juga bertambah</li>
+                        <li><strong>Hubungan konstanta pegas-periode</strong>: Saat konstanta pegas bertambah, periode berkurang</li>
+                        <li><strong>Efek redaman</strong>: Redaman menyebabkan amplitudo berkurang secara eksponensial</li>
+                        <li><strong>Hukum Hooke</strong>: Gaya pemulih selalu sebanding dengan simpangan</li>
+                        <li><strong>Konversi energi</strong>: Energi berubah antara energi potensial pegas dan energi kinetik massa</li>
+                    </ol>
+                    
+                    <div class="formula">
+                        <h4><i class="fas fa-flask"></i> Aktivitas Pembelajaran</h4>
+                        <p>Cobalah eksperimen berikut:</p>
+                        <ul>
+                            <li>Atur redaman = 0 dan amati osilasi abadi</li>
+                            <li>Ubah massa dari 0.5 kg ke 10 kg dan catat periodenya</li>
+                            <li>Ubah konstanta pegas dari 20 N/m ke 200 N/m dan bandingkan periode</li>
+                            <li>Amati bagaimana kecepatan maksimum terjadi saat melalui titik setimbang</li>
+                            <li>Lihat bagaimana percepatan maksimum terjadi di amplitudo maksimum</li>
+                        </ul>
+                    </div>
+                    
+                    <h3><i class="fas fa-project-diagram"></i> Aplikasi dalam Kehidupan Sehari-hari</h3>
+                    <ul>
+                        <li><strong>Sistem suspensi kendaraan</strong>: Menggunakan pegas untuk meredam guncangan</li>
+                        <li><strong>Jam mekanik</strong>: Menggunakan pegas spiral untuk menyimpan energi</li>
+                        <li><strong>Timbangan pegas</strong>: Mengukur berat berdasarkan regangan pegas</li>
+                        <li><strong>Alat ukur seismograf</strong>: Mendeteksi getaran gempa bumi</li>
+                        <li><strong>Peralatan olahraga</strong>: Trampolin, papan loncat, dll.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Simulasi Massa dan Pegas | Dibuat dengan HTML5 Canvas & JavaScript | Terinspirasi oleh PhET Interactive Simulations</p>
+            <p>© 2023 | Fisika Gerak Harmonik Sederhana | Hukum Hooke: F = -kx</p>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================
+        // SIMULASI SISTEM MASSA-PEGAS
+        // ============================================
+        const canvas = document.getElementById('simulationCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Atur ukuran canvas
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        
+        // Parameter sistem
+        let params = {
+            mass: 2.0,
+            k: 80,
+            damping: 0.02,
+            x0: 0.5,
+            x: 0.5,
+            v: 0.0,
+            a: 0.0,
+            time: 0,
+            period: 0,
+            timeScale: 1.0,
+            isAnimating: false,
+            lastZeroCross: 0,
+            zeroCrossCount: 0,
+            equilibriumY: canvas.height * 0.4,
+            naturalLength: 200
+        };
+        
+        // Fungsi untuk menggambar pegas spiral yang realistis
+        function drawSpringSpiral(x1, y1, x2, y2, coils, thickness, color) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const angle = Math.atan2(dy, dx);
+            
+            ctx.save();
+            ctx.translate(x1, y1);
+            ctx.rotate(angle);
+            
+            ctx.beginPath();
+            
+            const segments = 100;
+            const wavelength = distance / coils;
+            const amplitude = 15;
+            
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
+                const x = t * distance;
+                
+                let y;
+                if (x < wavelength || x > distance - wavelength) {
+                    y = 0;
+                } else {
+                    const phase = (x - wavelength) / wavelength * 2 * Math.PI * (coils - 1);
+                    y = amplitude * Math.sin(phase);
+                }
+                
+                if (i === 0) {
+                    ctx.moveTo(0, 0);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = thickness;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+        
+        // Gambar sistem massa-pegas (TANPA SIMBOL PERSEGI MERAH)
+        function drawSystem() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Hitung posisi Y massa
+            const displacementPixels = params.x * 100;
+            const massY = params.equilibriumY + displacementPixels;
+            
+            // Gambar langit-langit
+            ctx.fillStyle = '#1b263b';
+            ctx.fillRect(0, 0, canvas.width, 80);
+            
+            // Gambar penahan pegas
+            ctx.fillStyle = '#778da9';
+            ctx.fillRect(canvas.width/2 - 40, 70, 80, 10);
+            
+            // Hitung panjang pegas dan tentukan warna berdasarkan regangan
+            const springLength = massY - 80;
+            const stretchRatio = springLength / params.naturalLength;
+            let springColor;
+            
+            if (stretchRatio > 1.1) {
+                springColor = '#FF6B6B'; // Merah untuk teregang kuat
+            } else if (stretchRatio < 0.9) {
+                springColor = '#4ECDC4'; // Biru hijau untuk tertekan
+            } else {
+                springColor = '#FFD166'; // Kuning untuk panjang normal
+            }
+            
+            // Hitung jumlah koil berdasarkan panjang
+            const coilCount = Math.max(5, Math.floor(springLength / 30));
+            
+            // Gambar pegas dengan spiral yang realistis
+            drawSpringSpiral(
+                canvas.width/2, 80, 
+                canvas.width/2, massY - 25, 
+                coilCount, 3, springColor
+            );
+            
+            // Gambar massa - HANYA BLOK BIRU SAJA
+            ctx.fillStyle = '#00b4d8';
+            ctx.fillRect(canvas.width/2 - 40, massY - 25, 80, 50);
+            
+            // Tambahkan efek 3D pada massa
+            ctx.fillStyle = 'rgba(0, 100, 150, 0.6)';
+            ctx.fillRect(canvas.width/2 - 40, massY - 25, 80, 15); // Top shadow
+            
+            ctx.fillStyle = 'rgba(0, 200, 255, 0.4)';
+            ctx.fillRect(canvas.width/2 - 40, massY + 10, 80, 15); // Bottom highlight
+            
+            // Teks massa di tengah blok biru
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${params.mass} kg`, canvas.width/2, massY + 5);
+            
+            // Garis keseimbangan
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(0, params.equilibriumY);
+            ctx.lineTo(canvas.width, params.equilibriumY);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Informasi sistem (TANPA PANAH-PANAH)
+            drawSystemInfo();
+        }
+        
+        // Gambar informasi sistem
+        function drawSystemInfo() {
+            ctx.fillStyle = '#e0e1dd';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'left';
+            
+            ctx.fillText(`Sistem Massa-Pegas`, 20, 30);
+            ctx.fillText(`Hukum Hooke: F = -kx`, 20, 55);
+            
+            ctx.fillText(`Posisi: ${params.x.toFixed(3)} m`, 20, 120);
+            ctx.fillText(`Kecepatan: ${params.v.toFixed(3)} m/s`, 20, 145);
+            ctx.fillText(`Percepatan: ${params.a.toFixed(3)} m/s²`, 20, 170);
+            ctx.fillText(`Gaya pegas: ${(-params.k * params.x).toFixed(2)} N`, 20, 195);
+            
+            ctx.textAlign = 'right';
+            ctx.fillText(`Massa: ${params.mass} kg`, canvas.width - 20, 120);
+            ctx.fillText(`Konstanta: ${params.k} N/m`, canvas.width - 20, 145);
+            ctx.fillText(`Periode: ${params.period.toFixed(2)} s`, canvas.width - 20, 170);
+            ctx.fillText(`Waktu: ${params.time.toFixed(1)} s`, canvas.width - 20, 195);
+            
+            // Status simulasi dan kecepatan
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillStyle = params.isAnimating ? '#4CAF50' : '#FF9800';
+            ctx.fillText(
+                params.isAnimating ? '● SIMULASI BERJALAN' : '○ SIMULASI DIJEDA', 
+                canvas.width/2, 
+                40
+            );
+            
+            ctx.font = '14px Arial';
+            ctx.fillStyle = '#90e0ef';
+            ctx.fillText(`Kecepatan: ${params.timeScale.toFixed(1)}x`, canvas.width/2, 70);
+        }
+        
+        // Update fisika sistem
+        function updatePhysics(deltaTime) {
+            deltaTime = Math.min(deltaTime, 0.05) * params.timeScale;
+            params.time += deltaTime;
+            
+            // Hitung gaya dengan Hukum Hooke
+            const springForce = -params.k * params.x;
+            const dampingForce = -params.damping * params.v;
+            const totalForce = springForce + dampingForce;
+            
+            // Hukum Newton: F = ma
+            params.a = totalForce / params.mass;
+            params.v += params.a * deltaTime;
+            params.x += params.v * deltaTime;
+            
+            // Hitung periode berdasarkan zero-crossing
+            if (params.v !== 0) {
+                if (params.zeroCrossCount === 0 && params.x > 0) {
+                    params.zeroCrossCount = 1;
+                    params.lastZeroCross = params.time;
+                } else if (params.zeroCrossCount > 0) {
+                    if ((params.v > 0 && params.x > 0) || (params.v < 0 && params.x < 0)) {
+                        const timeSinceLastZero = params.time - params.lastZeroCross;
+                        if (timeSinceLastZero > 0.1) {
+                            params.period = 2 * timeSinceLastZero / params.zeroCrossCount;
+                            params.lastZeroCross = params.time;
+                            params.zeroCrossCount++;
+                        }
+                    }
+                }
+            }
+            
+            // Update tampilan data
+            updateDisplay();
+        }
+        
+        // Update tampilan data
+        function updateDisplay() {
+            document.getElementById('positionValue').textContent = params.x.toFixed(3);
+            document.getElementById('velocityValue').textContent = params.v.toFixed(3);
+            document.getElementById('accelerationValue').textContent = params.a.toFixed(3);
+            document.getElementById('periodValue').textContent = params.period.toFixed(3);
+        }
+        
+        // Inisialisasi sistem
+        function initSystem() {
+            params.x = params.x0;
+            params.v = 0.0;
+            params.time = 0;
+            params.lastZeroCross = 0;
+            params.zeroCrossCount = 0;
+            
+            // Hitung periode teoritis
+            params.period = 2 * Math.PI * Math.sqrt(params.mass / params.k);
+            
+            drawSystem();
+            updateDisplay();
+            
+            // Update nilai periode awal
+            document.getElementById('periodValue').textContent = params.period.toFixed(3);
+        }
+        
+        // ============================================
+        // FUNGSI UMUM DAN EVENT LISTENERS
+        // ============================================
+        
+        // Loop animasi utama
+        let lastTime = 0;
+        function animate(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const deltaTime = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+            
+            if (params.isAnimating) {
+                updatePhysics(deltaTime);
+                drawSystem();
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Event listeners untuk tab
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+                
+                // Redraw canvas saat beralih ke tab simulasi
+                if (this.dataset.tab === 'tab1') {
+                    drawSystem();
+                }
+            });
+        });
+        
+        // Setup kontrol kecepatan
+        function setupSpeedControls() {
+            const slider = document.getElementById('timeScaleSlider');
+            const valueDisplay = document.getElementById('timeScaleValue');
+            const buttons = document.querySelectorAll('.speed-btn');
+            
+            slider.addEventListener('input', function() {
+                params.timeScale = parseFloat(this.value);
+                valueDisplay.textContent = params.timeScale.toFixed(1) + 'x';
+                
+                buttons.forEach(btn => {
+                    if (Math.abs(parseFloat(btn.dataset.speed) - params.timeScale) < 0.1) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            });
+            
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const speed = parseFloat(this.dataset.speed);
+                    params.timeScale = speed;
+                    slider.value = speed;
+                    valueDisplay.textContent = speed.toFixed(1) + 'x';
+                    
+                    buttons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+        
+        // Event listeners untuk slider
+        document.getElementById('massSlider').addEventListener('input', function() {
+            params.mass = parseFloat(this.value);
+            document.getElementById('massValue').textContent = params.mass.toFixed(1);
+            if (!params.isAnimating) initSystem();
+        });
+        
+        document.getElementById('springSlider').addEventListener('input', function() {
+            params.k = parseFloat(this.value);
+            document.getElementById('springValue').textContent = params.k;
+            if (!params.isAnimating) initSystem();
+        });
+        
+        document.getElementById('dampingSlider').addEventListener('input', function() {
+            params.damping = parseFloat(this.value);
+            document.getElementById('dampingValue').textContent = params.damping.toFixed(3);
+        });
+        
+        document.getElementById('displacementSlider').addEventListener('input', function() {
+            params.x0 = parseFloat(this.value);
+            params.x = params.x0;
+            document.getElementById('displacementValue').textContent = params.x0.toFixed(2);
+            if (!params.isAnimating) drawSystem();
+        });
+        
+        // Setup kontrol kecepatan
+        setupSpeedControls();
+        
+        // Event listeners untuk tombol kontrol
+        document.getElementById('startBtn').addEventListener('click', function() {
+            params.isAnimating = true;
+        });
+        
+        document.getElementById('pauseBtn').addEventListener('click', function() {
+            params.isAnimating = false;
+        });
+        
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            params.isAnimating = false;
+            initSystem();
+        });
+        
+        // Handle resize window
+        window.addEventListener('resize', function() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            params.equilibriumY = canvas.height * 0.4;
+            
+            if (document.getElementById('tab1').classList.contains('active')) {
+                drawSystem();
+            }
+        });
+        
+        // Inisialisasi
+        function init() {
+            initSystem();
+            requestAnimationFrame(animate);
+            
+            // Set nilai awal untuk tampilan
+            document.getElementById('massValue').textContent = params.mass.toFixed(1);
+            document.getElementById('springValue').textContent = params.k;
+            document.getElementById('dampingValue').textContent = params.damping.toFixed(3);
+            document.getElementById('displacementValue').textContent = params.x0.toFixed(2);
+            document.getElementById('timeScaleValue').textContent = params.timeScale.toFixed(1) + 'x';
+        }
+        
+        // Mulai aplikasi
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Kesetimbangan Batang - Lengkap dengan Mode Misteri</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        /* NAVIGASI */
+        .navbar {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            padding: 0 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 20px 20px;
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-tab:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .nav-tab.active {
+            color: white;
+            border-bottom: 3px solid #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        /* KONTEN UTAMA */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* HEADER SETIAP HALAMAN */
+        .page-header {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+        
+        /* SIMULASI SECTION */
+        .simulation-area-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            margin-bottom: 20px;
+            background-color: #eef2f7;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #d1d9e6;
+        }
+        
+        .simulation-area {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        /* TANAH / DASAR */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(to top, #8B4513, #A0522D);
+            z-index: 1;
+        }
+        
+        .ground-line {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #654321;
+        }
+        
+        /* BATANG / PAPAN */
+        .balance-beam {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80%;
+            height: 12px;
+            background: linear-gradient(to bottom, #8B4513, #654321);
+            border-radius: 5px;
+            transform-origin: center center;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.5s ease;
+            z-index: 5;
+        }
+        
+        /* PIVOT / TITIK TUMPU */
+        .pivot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 35px;
+            height: 35px;
+            background: radial-gradient(circle, #555, #222);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+            border: 2px solid #111;
+        }
+        
+        .pivot-stand {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 15px;
+            height: 150px;
+            background: linear-gradient(to bottom, #777, #333);
+            transform: translate(-50%, 0);
+            z-index: 4;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        /* BALOK / MASSA */
+        .mass {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.3s ease;
+            z-index: 6;
+            transform-origin: center center;
+        }
+        
+        .mass:active {
+            cursor: grabbing;
+        }
+        
+        .mass-block {
+            width: 60px;
+            height: 40px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+        }
+        
+        .mass-left .mass-block {
+            background: linear-gradient(to bottom, #3498db, #2980b9);
+            border: 2px solid #2980b9;
+        }
+        
+        .mass-right .mass-block {
+            background: linear-gradient(to bottom, #e74c3c, #c0392b);
+            border: 2px solid #c0392b;
+        }
+        
+        .mass-label {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 2px 8px;
+            border-radius: 3px;
+            color: #333;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        /* MISTAR PENGUKUR */
+        .ruler {
+            position: absolute;
+            height: 30px;
+            background: rgba(255, 255, 240, 0.9);
+            border: 1px solid #999;
+            z-index: 3;
+            transform-origin: center center;
+            pointer-events: none;
+            display: none;
+        }
+        
+        .ruler-mark {
+            position: absolute;
+            width: 1px;
+            height: 10px;
+            background-color: #333;
+            top: 0;
+        }
+        
+        .ruler-number {
+            position: absolute;
+            font-size: 0.7rem;
+            top: 12px;
+            transform: translateX(-50%);
+            color: #333;
+            font-weight: bold;
+        }
+        
+        /* GRID & SKALA */
+        .grid-line {
+            position: absolute;
+            height: 100%;
+            width: 1px;
+            background-color: rgba(0, 0, 0, 0.1);
+            top: 0;
+            z-index: 2;
+        }
+        
+        .grid-number {
+            position: absolute;
+            top: 10px;
+            font-size: 0.8rem;
+            color: #666;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 2px 5px;
+            border-radius: 3px;
+            z-index: 2;
+        }
+        
+        .grid-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background-color: rgba(52, 152, 219, 0.5);
+            border-radius: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+        
+        .snap-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #2ecc71;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        
+        /* PANEL KONTROL */
+        .controls-panel {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            font-size: 1.5rem;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .slider-container {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        .value-display {
+            display: inline-block;
+            padding: 5px 12px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 70px;
+            text-align: center;
+            margin-left: 10px;
+            color: #1565c0;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            margin-top: 5px;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button.reset-btn {
+            background-color: #e74c3c;
+        }
+        
+        button.reset-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .mass-counter {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .mass-info {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border: 1px solid #bbdefb;
+        }
+        
+        /* CHECKBOX & TOGGLE */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-right: 10px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #3498db;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* PERHITUNGAN */
+        .calculations {
+            background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #ced4da;
+        }
+        
+        .calc-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .calc-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .equilibrium {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .in-equilibrium {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .not-in-equilibrium {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        /* HALAMAN KONSEP - styling sama seperti sebelumnya */
+        .concept-content {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        /* HALAMAN MODE MISTERI */
+        .mystery-mode {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .mystery-instructions {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .mystery-challenge {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 2px dashed #dee2e6;
+        }
+        
+        .mystery-problem {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            padding: 15px;
+            background-color: white;
+            border-radius: 5px;
+            border-left: 4px solid #6f42c1;
+        }
+        
+        .mystery-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .mystery-input input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            width: 150px;
+        }
+        
+        .mystery-input button {
+            background-color: #6f42c1;
+        }
+        
+        .mystery-input button:hover {
+            background-color: #5a32a3;
+        }
+        
+        .mystery-result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: none;
+        }
+        
+        .result-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .result-incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .mystery-stats {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #bbdefb;
+        }
+        
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #666;
+            border-top: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .nav-tabs {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .nav-tab {
+                padding: 15px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .page-header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .simulation-area-container {
+                height: 400px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                border-left: 3px solid transparent;
+            }
+            
+            .nav-tab.active {
+                border-left: 3px solid #3498db;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .simulation-area-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGASI -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">⚖️</span>
+                Simulasi Kesetimbangan
+            </div>
+            <ul class="nav-tabs">
+                <li class="nav-tab active" data-tab="simulation">Simulasi Interaktif</li>
+                <li class="nav-tab" data-tab="concept">Konsep Fisika</li>
+                <li class="nav-tab" data-tab="mystery">Mode Misteri</li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- KONTEN UTAMA -->
+    <div class="container">
+        <!-- HALAMAN SIMULASI -->
+        <div id="simulation" class="content-section active">
+            <div class="page-header">
+                <h1>Simulasi Kesetimbangan Batang Realistis</h1>
+                <p class="page-subtitle">Panjang papan: 5-10 meter, tinggi titik tumpu: 1-3 meter. Papan tidak bisa miring lebih dari yang diperbolehkan oleh kontak dengan tanah.</p>
+            </div>
+            
+            <div class="two-column">
+                <div class="simulation-panel">
+                    <h2>Simulasi Jungkat-jungkit Realistis</h2>
+                    
+                    <div class="simulation-area-container">
+                        <div class="simulation-area" id="simulationArea">
+                            <div class="snap-indicator" id="snapIndicator">SNAP: 0.5m | Papan: 8m</div>
+                            <div class="ground">
+                                <div class="ground-line"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="controls-panel">
+                        <div class="toggle-container">
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="rulerToggle">
+                                <span class="toggle-slider"></span>
+                            </div>
+                            <label for="rulerToggle">Tampilkan Mistar Pengukur</label>
+                        </div>
+                        
+                        <div class="instructions control-group">
+                            <h3>📋 Panduan Eksperimen:</h3>
+                            <ul style="padding-left: 20px; margin-top: 10px;">
+                                <li><strong>Panjang papan: 5-10 meter</strong>, tinggi tumpuan: 1-3 meter</li>
+                                <li><strong>Batas kemiringan:</strong> papan berhenti miring saat menyentuh tanah</li>
+                                <li><strong>Balok otomatis snap ke grid 0.5m</strong> dan tidak bisa melebihi ujung papan</li>
+                                <li><strong>Mistar pengukur</strong> membantu melihat posisi balok</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls-panel">
+                    <h2>⚙️ Kontrol Eksperimen</h2>
+                    
+                    <div class="control-group">
+                        <h3>📐 Pengaturan Papan</h3>
+                        
+                        <div class="slider-container">
+                            <label for="beamLengthSlider">Panjang Papan: <span id="beamLengthValue" class="value-display">8 m</span></label>
+                            <input type="range" id="beamLengthSlider" min="5" max="10" step="0.5" value="8">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="pivotHeightSlider">Tinggi Titik Tumpu: <span id="pivotHeightValue" class="value-display">1.5 m</span></label>
+                            <input type="range" id="pivotHeightSlider" min="1" max="3" step="0.1" value="1.5">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h3>🎯 Kontrol Massa Aktif <span id="activeMassIndicator" class="mass-counter">1</span></h3>
+                        <div class="mass-info" id="massInfo">
+                            Saat ini mengontrol: <strong>Massa 1 (Biru)</strong> - Posisi: <strong id="currentMassPos">-2.0 m</strong>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="massSlider">Massa Aktif: <span id="massValue" class="value-display">2 kg</span></label>
+                            <input type="range" id="massSlider" min="1" max="15" step="0.5" value="2">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="posSlider">Posisi Aktif (Grid 0.5m): <span id="posValue" class="value-display">-2.0 m</span></label>
+                            <input type="range" id="posSlider" min="-4" max="4" step="0.5" value="-2">
+                        </div>
+                        
+                        <div class="button-group">
+                            <button id="switchMassBtn">🔄 Ganti Kontrol</button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h3>⚙️ Pengaturan Sistem</h3>
+                        
+                        <div class="slider-container">
+                            <label for="pivotPosSlider">Posisi Pivot pada Papan: <span id="pivotPosValue" class="value-display">0 m</span></label>
+                            <input type="range" id="pivotPosSlider" min="-2" max="2" step="0.1" value="0">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="sensitivitySlider">Sensitivitas Kemiringan: <span id="sensitivityValue" class="value-display">3x</span></label>
+                            <input type="range" id="sensitivitySlider" min="1" max="10" step="0.5" value="3">
+                        </div>
+                        
+                        <div class="button-group">
+                            <button id="randomBtn">🎲 Acak Eksperimen</button>
+                            <button id="resetBtn" class="reset-btn">🔄 Reset Semua</button>
+                        </div>
+                    </div>
+                    
+                    <div class="calculations">
+                        <h3>🧮 Perhitungan Torsi & Kesetimbangan</h3>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Panjang Papan:</span>
+                            <span id="beamLengthDisplay" class="calc-value">8 m</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Tinggi Tumpuan:</span>
+                            <span id="pivotHeightDisplay" class="calc-value">1.5 m</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Massa 1 (biru):</span>
+                            <span id="mass1Display" class="calc-value">2 kg</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Massa 2 (merah):</span>
+                            <span id="mass2Display" class="calc-value">4 kg</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Torsi Massa 1:</span>
+                            <span id="torque1" class="calc-value">0 Nm</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Torsi Massa 2:</span>
+                            <span id="torque2" class="calc-value">0 Nm</span>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <span class="calc-label">Total Torsi:</span>
+                            <span id="totalTorque" class="calc-value">0 Nm</span>
+                        </div>
+                        
+                        <div id="equilibriumStatus" class="equilibrium not-in-equilibrium">
+                            SISTEM TIDAK SEIMBANG
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN KONSEP -->
+        <div id="concept" class="content-section">
+            <div class="page-header">
+                <h1>Konsep Fisika Kesetimbangan</h1>
+                <p class="page-subtitle">Pelajari teori di balik simulasi: Momen Gaya, Torsi, dan Kesetimbangan Rotasi dalam Fisika</p>
+            </div>
+            
+            <div class="concept-content">
+                <!-- Konsep seperti sebelumnya, bisa ditambahkan info baru -->
+                <div class="concept-section">
+                    <div class="concept-title">
+                        <div class="concept-icon">⚖️</div>
+                        <h2>Fitur Realistis Baru</h2>
+                    </div>
+                    
+                    <p class="concept-text">
+                        Simulasi ini telah diperbarui dengan fitur-fitur realistis yang lebih mendekati kondisi nyata:
+                    </p>
+                    
+                    <div class="key-points">
+                        <h4>🆕 Fitur Baru dalam Simulasi:</h4>
+                        <ul>
+                            <li><strong>Panjang Papan Terbatas (5-10 meter)</strong>: Balok tidak bisa diletakkan melebihi panjang papan</li>
+                            <li><strong>Tinggi Titik Tumpu (1-3 meter)</strong>: Titik tumpu memiliki ketinggian dari tanah</li>
+                            <li><strong>Batas Kemiringan Realistis</strong>: Papan berhenti miring saat menyentuh tanah</li>
+                            <li><strong>Mistar Pengukur</strong>: Alat bantu untuk mengukur posisi balok secara akurat</li>
+                            <li><strong>Mode Misteri</strong>: Tantangan untuk menemukan posisi/massa yang tepat untuk kesetimbangan</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Konten konsep lainnya seperti sebelumnya -->
+                <div class="concept-section">
+                    <div class="concept-title">
+                        <div class="concept-icon">🔬</div>
+                        <h2>Batas Kemiringan Realistis</h2>
+                    </div>
+                    
+                    <p class="concept-text">
+                        Dalam dunia nyata, jungkat-jungkit tidak bisa miring tanpa batas. Ketika salah satu ujung menyentuh tanah, jungkat-jungkit akan berhenti berputar lebih jauh. Ini karena tanah memberikan gaya normal yang menahan rotasi lebih lanjut.
+                    </p>
+                    
+                    <div class="formula-box">
+                        <span class="formula">θ_max = arctan(tinggi_tumpu / (panjang_papan/2 - |posisi_pivot|))</span>
+                    </div>
+                    
+                    <p class="concept-text">
+                        Di mana:
+                    </p>
+                    <ul style="padding-left: 20px; margin: 15px 0;">
+                        <li><strong>θ_max</strong> = sudut maksimal kemiringan sebelum menyentuh tanah</li>
+                        <li><strong>tinggi_tumpu</strong> = tinggi titik tumpu dari tanah</li>
+                        <li><strong>panjang_papan</strong> = panjang total papan jungkat-jungkit</li>
+                        <li><strong>posisi_pivot</strong> = posisi pivot relatif terhadap tengah papan</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN MODE MISTERI -->
+        <div id="mystery" class="content-section">
+            <div class="page-header">
+                <h1>Mode Misteri - Tantangan Kesetimbangan</h1>
+                <p class="page-subtitle">Temukan posisi atau massa yang tepat untuk menyeimbangkan sistem! Uji pemahamanmu tentang kesetimbangan rotasi.</p>
+            </div>
+            
+            <div class="mystery-mode">
+                <div class="mystery-instructions">
+                    <h3>🎯 Cara Bermain Mode Misteri:</h3>
+                    <ol style="padding-left: 20px; margin-top: 10px;">
+                        <li>Sistem akan diberikan dengan kondisi awal tertentu</li>
+                        <li>Ada satu variabel yang hilang (massa atau posisi)</li>
+                        <li>Tugasmu adalah mencari nilai yang tepat agar sistem seimbang</li>
+                        <li>Gunakan pengetahuan tentang kesetimbangan: m₁ × d₁ = m₂ × d₂</li>
+                        <li>Masukkan jawabanmu dan periksa apakah benar</li>
+                    </ol>
+                </div>
+                
+                <div class="mystery-challenge">
+                    <h3>🧩 Tantangan Saat Ini</h3>
+                    
+                    <div class="mystery-problem" id="mysteryProblem">
+                        <strong>Soal:</strong> Sebuah jungkat-jungkit memiliki panjang 8 meter dengan pivot di tengah (posisi 0 m). Di sisi kiri terdapat massa 4 kg pada posisi -2.5 meter. Di sisi kanan terdapat massa <span id="mysteryMass" style="background-color: yellow; padding: 2px 5px;">?</span> kg pada posisi <span id="mysteryPos" style="background-color: yellow; padding: 2px 5px;">?</span> meter. Tentukan nilai yang tepat agar sistem seimbang!
+                    </div>
+                    
+                    <div class="mystery-stats">
+                        <div class="calc-row">
+                            <span class="calc-label">Panjang Papan:</span>
+                            <span id="mysteryBeamLength" class="calc-value">8 m</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Tinggi Tumpuan:</span>
+                            <span id="mysteryPivotHeight" class="calc-value">1.5 m</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Posisi Pivot:</span>
+                            <span id="mysteryPivotPos" class="calc-value">0 m</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Massa 1 (kiri):</span>
+                            <span id="mysteryMass1" class="calc-value">4 kg pada -2.5 m</span>
+                        </div>
+                        <div class="calc-row">
+                            <span class="calc-label">Variabel Misteri:</span>
+                            <span id="mysteryVariable" class="calc-value">Massa 2 dan Posisi 2</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mystery-input">
+                        <div>
+                            <label for="guessMass">Massa 2 (kg):</label>
+                            <input type="number" id="guessMass" step="0.1" min="0.5" max="15" placeholder="Misal: 3.5">
+                        </div>
+                        
+                        <div>
+                            <label for="guessPos">Posisi 2 (m):</label>
+                            <input type="number" id="guessPos" step="0.1" min="0.5" max="4" placeholder="Misal: 1.2">
+                        </div>
+                        
+                        <button id="checkSolution">✅ Periksa Jawaban</button>
+                        <button id="newChallenge">🔄 Tantangan Baru</button>
+                        <button id="showHint">💡 Petunjuk</button>
+                    </div>
+                    
+                    <div class="mystery-result" id="mysteryResult">
+                        <!-- Hasil akan ditampilkan di sini -->
+                    </div>
+                </div>
+                
+                <div class="calculations">
+                    <h3>📊 Statistik Mode Misteri</h3>
+                    
+                    <div class="calc-row">
+                        <span class="calc-label">Tantangan Diselesaikan:</span>
+                        <span id="challengesSolved" class="calc-value">0</span>
+                    </div>
+                    
+                    <div class="calc-row">
+                        <span class="calc-label">Tantangan Diberikan:</span>
+                        <span id="challengesGiven" class="calc-value">0</span>
+                    </div>
+                    
+                    <div class="calc-row">
+                        <span class="calc-label">Tingkat Keberhasilan:</span>
+                        <span id="successRate" class="calc-value">0%</span>
+                    </div>
+                    
+                    <div class="calc-row">
+                        <span class="calc-label">Tantangan Terakhir:</span>
+                        <span id="lastChallengeResult" class="calc-value">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>Simulasi Kesetimbangan Batang &copy; 2023 | Untuk Pembelajaran Fisika | 
+            <a href="#" id="backToTop">Kembali ke Atas</a>
+        </p>
+    </div>
+
+    <script>
+        // ===============================
+        // NAVIGASI ANTAR HALAMAN
+        // ===============================
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const contentSections = document.querySelectorAll('.content-section');
+        const backToTopBtn = document.getElementById('backToTop');
+        
+        // Fungsi untuk mengganti halaman
+        function switchTab(tabId) {
+            // Update tab aktif
+            navTabs.forEach(tab => {
+                if (tab.dataset.tab === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Tampilkan halaman yang sesuai
+            contentSections.forEach(section => {
+                if (section.id === tabId) {
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+            
+            // Scroll ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Update simulasi jika kembali ke halaman simulasi
+            if (tabId === 'simulation') {
+                updateSimulation();
+            }
+        }
+        
+        // Event listener untuk tab navigasi
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.dataset.tab;
+                switchTab(tabId);
+            });
+        });
+        
+        // Tombol kembali ke atas
+        backToTopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // ===============================
+        // KODE SIMULASI UTAMA
+        // ===============================
+        
+        // Konstanta
+        const GRAVITY = 10; // m/s²
+        const MIN_BEAM_LENGTH = 5; // meter
+        const MAX_BEAM_LENGTH = 10; // meter
+        const MIN_PIVOT_HEIGHT = 1; // meter
+        const MAX_PIVOT_HEIGHT = 3; // meter
+        const GRID_STEP = 0.5; // Grid setiap 0.5 meter
+        
+        // Variabel state
+        let beamLength = 8; // meter (panjang papan)
+        let pivotHeight = 1.5; // meter (tinggi tumpuan dari tanah)
+        let mass1 = 2; // kg
+        let mass2 = 4; // kg
+        let pos1 = -2; // meter dari tengah (grid position)
+        let pos2 = 1;  // meter dari tengah (grid position)
+        let pivotPos = 0; // meter dari tengah batang
+        let activeMass = 1; // 1 atau 2
+        let sensitivity = 3; // Faktor sensitivitas kemiringan
+        let showRuler = false; // Apakah mistar ditampilkan
+        
+        // Hitung titik grid berdasarkan panjang papan
+        function getGridPoints() {
+            const GRID_POINTS = [];
+            const halfBeam = beamLength / 2;
+            
+            for (let i = -halfBeam; i <= halfBeam; i += GRID_STEP) {
+                GRID_POINTS.push(parseFloat(i.toFixed(1)));
+            }
+            
+            return GRID_POINTS;
+        }
+        
+        // Fungsi untuk mencari titik grid terdekat
+        function snapToGrid(position) {
+            const GRID_POINTS = getGridPoints();
+            let closest = GRID_POINTS[0];
+            let minDist = Math.abs(position - GRID_POINTS[0]);
+            
+            for (let i = 1; i < GRID_POINTS.length; i++) {
+                const dist = Math.abs(position - GRID_POINTS[i]);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closest = GRID_POINTS[i];
+                }
+            }
+            
+            return closest;
+        }
+        
+        // Elemen DOM untuk simulasi
+        const simulationArea = document.getElementById('simulationArea');
+        const snapIndicator = document.getElementById('snapIndicator');
+        const beamLengthSlider = document.getElementById('beamLengthSlider');
+        const pivotHeightSlider = document.getElementById('pivotHeightSlider');
+        const massSlider = document.getElementById('massSlider');
+        const posSlider = document.getElementById('posSlider');
+        const pivotPosSlider = document.getElementById('pivotPosSlider');
+        const sensitivitySlider = document.getElementById('sensitivitySlider');
+        const rulerToggle = document.getElementById('rulerToggle');
+        const beamLengthValue = document.getElementById('beamLengthValue');
+        const pivotHeightValue = document.getElementById('pivotHeightValue');
+        const massValue = document.getElementById('massValue');
+        const posValue = document.getElementById('posValue');
+        const pivotPosValue = document.getElementById('pivotPosValue');
+        const sensitivityValue = document.getElementById('sensitivityValue');
+        const activeMassIndicator = document.getElementById('activeMassIndicator');
+        const massInfo = document.getElementById('massInfo');
+        const currentMassPos = document.getElementById('currentMassPos');
+        const beamLengthDisplay = document.getElementById('beamLengthDisplay');
+        const pivotHeightDisplay = document.getElementById('pivotHeightDisplay');
+        const mass1Display = document.getElementById('mass1Display');
+        const mass2Display = document.getElementById('mass2Display');
+        const torque1El = document.getElementById('torque1');
+        const torque2El = document.getElementById('torque2');
+        const totalTorqueEl = document.getElementById('totalTorque');
+        const equilibriumStatus = document.getElementById('equilibriumStatus');
+        const switchMassBtn = document.getElementById('switchMassBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Inisialisasi simulasi
+        function initSimulation() {
+            createGround();
+            updateSliders();
+            updateSimulation();
+            setupEventListeners();
+        }
+        
+        // Buat tanah
+        function createGround() {
+            // Hanya buat jika belum ada
+            if (!document.querySelector('.ground')) {
+                const ground = document.createElement('div');
+                ground.className = 'ground';
+                ground.innerHTML = '<div class="ground-line"></div>';
+                simulationArea.appendChild(ground);
+            }
+        }
+        
+        // Buat mistar pengukur
+        function createRuler(rotationAngle) {
+            // Hapus mistar lama jika ada
+            document.querySelectorAll('.ruler').forEach(el => {
+                if (el.parentNode === simulationArea) {
+                    simulationArea.removeChild(el);
+                }
+            });
+            
+            if (!showRuler) return;
+            
+            const ruler = document.createElement('div');
+            ruler.className = 'ruler';
+            ruler.style.display = 'block';
+            
+            // Atur posisi dan rotasi mistar
+            const pivotPercentX = 50 + (pivotPos / (beamLength/2)) * 50;
+            ruler.style.left = `${pivotPercentX}%`;
+            ruler.style.top = `50%`;
+            ruler.style.width = `${beamLength * 10}%`; // 10% per meter
+            ruler.style.transform = `translate(-50%, -50%) rotate(${rotationAngle}deg)`;
+            
+            // Tambahkan tanda pengukuran
+            const halfBeam = beamLength / 2;
+            const totalMarks = beamLength * 2; // Satu tanda setiap 0.5m
+            
+            for (let i = -halfBeam; i <= halfBeam; i += 0.5) {
+                const markPos = 50 + (i / halfBeam) * 50; // Dalam persen
+                
+                const mark = document.createElement('div');
+                mark.className = 'ruler-mark';
+                mark.style.left = `${markPos}%`;
+                
+                // Tanda lebih panjang untuk angka bulat
+                if (i % 1 === 0) {
+                    mark.style.height = '15px';
+                    
+                    const number = document.createElement('div');
+                    number.className = 'ruler-number';
+                    number.textContent = `${i}`;
+                    number.style.left = `${markPos}%`;
+                    ruler.appendChild(number);
+                }
+                
+                ruler.appendChild(mark);
+            }
+            
+            simulationArea.appendChild(ruler);
+        }
+        
+        // Update visualisasi simulasi
+        function updateSimulation() {
+            // Hapus elemen sebelumnya jika ada
+            document.querySelectorAll('.balance-beam, .pivot, .pivot-stand, .mass, .grid-line, .grid-number, .grid-dot').forEach(el => {
+                if (el.parentNode === simulationArea) {
+                    simulationArea.removeChild(el);
+                }
+            });
+            
+            // Hitung posisi pivot dalam persen
+            const pivotPercentX = 50 + (pivotPos / (beamLength/2)) * 50;
+            
+            // Hitung tinggi pivot dari tanah dalam pixel
+            const containerHeight = simulationArea.offsetHeight;
+            const pivotHeightPercent = (pivotHeight / 3) * 20; // Maks 20% dari tinggi container
+            const pivotTop = 50 - pivotHeightPercent;
+            
+            // Gambar tumpuan pivot
+            const pivotStand = document.createElement('div');
+            pivotStand.className = 'pivot-stand';
+            pivotStand.style.left = `${pivotPercentX}%`;
+            pivotStand.style.top = `${pivotTop}%`;
+            pivotStand.style.height = `${pivotHeightPercent}%`;
+            simulationArea.appendChild(pivotStand);
+            
+            // Hitung total torsi untuk menentukan rotasi
+            const totalTorque = calculateTotalTorque();
+            
+            // Hitung sudut rotasi maksimum berdasarkan tinggi tumpuan
+            const halfBeam = beamLength / 2;
+            const distanceToEndLeft = halfBeam + pivotPos; // Jarak dari pivot ke ujung kiri
+            const distanceToEndRight = halfBeam - pivotPos; // Jarak dari pivot ke ujung kanan
+            
+            // Hitung sudut maksimum sebelum menyentuh tanah
+            const maxAngleLeft = Math.atan(pivotHeight / distanceToEndLeft) * (180 / Math.PI);
+            const maxAngleRight = Math.atan(pivotHeight / distanceToEndRight) * (180 / Math.PI);
+            
+            // Hitung sudut rotasi (dalam derajat)
+            let rotationAngle = (totalTorque / 100) * sensitivity;
+            
+            // Batasi rotasi berdasarkan kontak dengan tanah
+            if (rotationAngle > 0) {
+                rotationAngle = Math.min(rotationAngle, maxAngleRight);
+            } else {
+                rotationAngle = Math.max(rotationAngle, -maxAngleLeft);
+            }
+            
+            // Batasi rotasi maksimal 45 derajat (untuk keamanan visual)
+            rotationAngle = Math.max(-45, Math.min(45, rotationAngle));
+            
+            // Gambar batang dengan rotasi
+            const beam = document.createElement('div');
+            beam.className = 'balance-beam';
+            beam.style.left = `${pivotPercentX}%`;
+            beam.style.top = `${pivotTop}%`;
+            beam.style.width = `${beamLength * 10}%`; // 10% per meter
+            beam.style.transform = `translate(-50%, -50%) rotate(${rotationAngle}deg)`;
+            simulationArea.appendChild(beam);
+            
+            // Gambar pivot
+            const pivot = document.createElement('div');
+            pivot.className = 'pivot';
+            pivot.style.left = `${pivotPercentX}%`;
+            pivot.style.top = `${pivotTop}%`;
+            simulationArea.appendChild(pivot);
+            
+            // Hitung posisi massa relatif terhadap tengah (untuk grid)
+            const pos1FromCenter = Math.max(-halfBeam, Math.min(halfBeam, pos1));
+            const pos2FromCenter = Math.max(-halfBeam, Math.min(halfBeam, pos2));
+            
+            // Update posisi aktual (untuk mencegah balok melebihi papan)
+            pos1 = pos1FromCenter;
+            pos2 = pos2FromCenter;
+            
+            // Hitung posisi relatif terhadap pivot untuk perhitungan fisika
+            const pos1FromPivot = pos1FromCenter - pivotPos;
+            const pos2FromPivot = pos2FromCenter - pivotPos;
+            
+            // Posisi massa dalam persen
+            const mass1PercentX = 50 + (pos1FromCenter / halfBeam) * 50;
+            const mass2PercentX = 50 + (pos2FromCenter / halfBeam) * 50;
+            
+            // Hitung posisi vertikal mengikuti kemiringan batang
+            const beamWidth = simulationArea.offsetWidth * (beamLength * 0.1); // 10% per meter
+            const pivotX = simulationArea.offsetWidth * (pivotPercentX / 100);
+            const mass1X = simulationArea.offsetWidth * (mass1PercentX / 100);
+            const mass2X = simulationArea.offsetWidth * (mass2PercentX / 100);
+            
+            const distanceFromPivot1 = mass1X - pivotX;
+            const distanceFromPivot2 = mass2X - pivotX;
+            
+            // Perpindahan vertikal karena rotasi
+            const verticalOffset1 = Math.sin(rotationAngle * Math.PI / 180) * distanceFromPivot1;
+            const verticalOffset2 = Math.sin(rotationAngle * Math.PI / 180) * distanceFromPivot2;
+            
+            // Posisi vertikal pivot dari atas container
+            const pivotTopPixel = containerHeight * (pivotTop / 100);
+            
+            // Gambar massa 1
+            const mass1El = createMassElement(1, mass1PercentX, pivotTop, verticalOffset1, rotationAngle, containerHeight);
+            simulationArea.appendChild(mass1El);
+            
+            // Gambar massa 2
+            const mass2El = createMassElement(2, mass2PercentX, pivotTop, verticalOffset2, rotationAngle, containerHeight);
+            simulationArea.appendChild(mass2El);
+            
+            // Buat grid visual
+            createGridVisual();
+            
+            // Buat mistar jika diaktifkan
+            createRuler(rotationAngle);
+            
+            // Hitung dan update perhitungan fisika
+            calculatePhysics(pos1FromPivot, pos2FromPivot);
+            
+            // Update info massa aktif
+            updateActiveMassInfo();
+            
+            // Update indikator snap
+            snapIndicator.textContent = `SNAP: ${GRID_STEP}m | Papan: ${beamLength}m | Tinggi: ${pivotHeight}m`;
+        }
+        
+        // Buat grid visual
+        function createGridVisual() {
+            const GRID_POINTS = getGridPoints();
+            const halfBeam = beamLength / 2;
+            
+            for (let i = 0; i < GRID_POINTS.length; i++) {
+                const pos = GRID_POINTS[i];
+                const xPercent = 50 + (pos / halfBeam) * 50;
+                
+                // Garis grid vertikal
+                const gridLine = document.createElement('div');
+                gridLine.className = 'grid-line';
+                gridLine.style.left = `${xPercent}%`;
+                simulationArea.appendChild(gridLine);
+                
+                // Titik grid
+                const gridDot = document.createElement('div');
+                gridDot.className = 'grid-dot';
+                gridDot.style.left = `${xPercent}%`;
+                simulationArea.appendChild(gridDot);
+                
+                // Label angka setiap 1 meter
+                if (pos % 1 === 0) {
+                    const gridNumber = document.createElement('div');
+                    gridNumber.className = 'grid-number';
+                    gridNumber.textContent = `${pos}`;
+                    gridNumber.style.left = `${xPercent}%`;
+                    simulationArea.appendChild(gridNumber);
+                }
+            }
+        }
+        
+        // Buat elemen massa
+        function createMassElement(massNum, percentX, pivotTopPercent, verticalOffset, rotationAngle, containerHeight) {
+            const massEl = document.createElement('div');
+            massEl.className = `mass mass-${massNum === 1 ? 'left' : 'right'}`;
+            massEl.dataset.mass = massNum;
+            
+            // Atur posisi horizontal
+            massEl.style.left = `${percentX}%`;
+            
+            // Hitung posisi vertikal
+            const pivotTopPixel = containerHeight * (pivotTopPercent / 100);
+            const verticalOffsetPercent = (verticalOffset / containerHeight) * 100;
+            
+            massEl.style.top = `${pivotTopPercent + verticalOffsetPercent}%`;
+            
+            // Rotasi massa agar sejajar dengan batang
+            massEl.style.transform = `translate(-50%, -50%) rotate(${rotationAngle}deg)`;
+            
+            // Konten massa
+            const massValue = massNum === 1 ? mass1 : mass2;
+            const posValue = massNum === 1 ? pos1 : pos2;
+            massEl.innerHTML = `
+                <div class="mass-block">${massValue} kg</div>
+                <div class="mass-label">${posValue.toFixed(1)} m</div>
+            `;
+            
+            // Event listener untuk klik (memilih massa aktif)
+            massEl.addEventListener('click', function(e) {
+                e.stopPropagation();
+                activeMass = massNum;
+                updateSliders();
+                updateActiveMassInfo();
+            });
+            
+            return massEl;
+        }
+        
+        // Update info massa aktif
+        function updateActiveMassInfo() {
+            activeMassIndicator.textContent = activeMass;
+            
+            const massValue = activeMass === 1 ? mass1 : mass2;
+            const posValue = activeMass === 1 ? pos1 : pos2;
+            const color = activeMass === 1 ? 'Biru' : 'Merah';
+            
+            massInfo.innerHTML = `Saat ini mengontrol: <strong>Massa ${activeMass} (${color})</strong> - Posisi: <strong id="currentMassPos">${posValue.toFixed(1)} m</strong>`;
+            
+            // Update juga elemen currentMassPos
+            document.getElementById('currentMassPos').textContent = `${posValue.toFixed(1)} m`;
+        }
+        
+        // Hitung fisika
+        function calculatePhysics(pos1FromPivot, pos2FromPivot) {
+            // Hitung torsi (τ = m * g * d)
+            const torque1 = mass1 * GRAVITY * pos1FromPivot;
+            const torque2 = mass2 * GRAVITY * pos2FromPivot;
+            const totalTorque = torque1 + torque2;
+            
+            // Update tampilan nilai
+            beamLengthDisplay.textContent = `${beamLength} m`;
+            pivotHeightDisplay.textContent = `${pivotHeight} m`;
+            mass1Display.textContent = `${mass1} kg`;
+            mass2Display.textContent = `${mass2} kg`;
+            torque1El.textContent = `${torque1.toFixed(2)} Nm`;
+            torque2El.textContent = `${torque2.toFixed(2)} Nm`;
+            totalTorqueEl.textContent = `${totalTorque.toFixed(2)} Nm`;
+            
+            // Update status kesetimbangan
+            const equilibrium = Math.abs(totalTorque) < 0.1;
+            
+            if (equilibrium) {
+                equilibriumStatus.textContent = "SISTEM SEIMBANG (Στ ≈ 0)";
+                equilibriumStatus.className = "equilibrium in-equilibrium";
+            } else {
+                const direction = totalTorque > 0 ? "KANAN" : "KIRI";
+                equilibriumStatus.textContent = `SISTEM TIDAK SEIMBANG (Condong ke ${direction})`;
+                equilibriumStatus.className = "equilibrium not-in-equilibrium";
+            }
+            
+            return totalTorque;
+        }
+        
+        // Hitung total torsi
+        function calculateTotalTorque() {
+            const pos1FromPivot = pos1 - pivotPos;
+            const pos2FromPivot = pos2 - pivotPos;
+            
+            const torque1 = mass1 * GRAVITY * pos1FromPivot;
+            const torque2 = mass2 * GRAVITY * pos2FromPivot;
+            return torque1 + torque2;
+        }
+        
+        // Update slider values
+        function updateSliders() {
+            // Update nilai berdasarkan massa aktif
+            const activeMassValue = activeMass === 1 ? mass1 : mass2;
+            const activePosValue = activeMass === 1 ? pos1 : pos2;
+            const halfBeam = beamLength / 2;
+            
+            // Update batas slider posisi berdasarkan panjang papan
+            posSlider.min = -halfBeam;
+            posSlider.max = halfBeam;
+            
+            beamLengthValue.textContent = `${beamLength} m`;
+            pivotHeightValue.textContent = `${pivotHeight} m`;
+            massValue.textContent = `${activeMassValue} kg`;
+            posValue.textContent = `${activePosValue.toFixed(1)} m`;
+            pivotPosValue.textContent = `${pivotPos.toFixed(1)} m`;
+            sensitivityValue.textContent = `${sensitivity}x`;
+            
+            // Update slider positions
+            beamLengthSlider.value = beamLength;
+            pivotHeightSlider.value = pivotHeight;
+            massSlider.value = activeMassValue;
+            posSlider.value = activePosValue;
+            pivotPosSlider.value = pivotPos;
+            sensitivitySlider.value = sensitivity;
+        }
+        
+        // Setup event listeners untuk simulasi
+        function setupEventListeners() {
+            // Slider panjang papan
+            beamLengthSlider.addEventListener('input', function() {
+                beamLength = parseFloat(this.value);
+                beamLengthValue.textContent = `${beamLength} m`;
+                
+                // Sesuaikan posisi balok agar tidak melebihi papan baru
+                const halfBeam = beamLength / 2;
+                pos1 = Math.max(-halfBeam, Math.min(halfBeam, pos1));
+                pos2 = Math.max(-halfBeam, Math.min(halfBeam, pos2));
+                
+                updateSliders();
+                updateSimulation();
+            });
+            
+            // Slider tinggi tumpuan
+            pivotHeightSlider.addEventListener('input', function() {
+                pivotHeight = parseFloat(this.value);
+                pivotHeightValue.textContent = `${pivotHeight} m`;
+                updateSimulation();
+            });
+            
+            // Slider massa aktif
+            massSlider.addEventListener('input', function() {
+                const value = parseFloat(this.value);
+                
+                if (activeMass === 1) {
+                    mass1 = value;
+                } else {
+                    mass2 = value;
+                }
+                
+                massValue.textContent = `${value} kg`;
+                updateSimulation();
+            });
+            
+            // Slider posisi aktif (grid 0.5m)
+            posSlider.addEventListener('input', function() {
+                const value = parseFloat(this.value);
+                posValue.textContent = `${value.toFixed(1)} m`;
+                
+                // Langsung update posisi tanpa perlu snap (karena slider sudah 0.5 increment)
+                if (activeMass === 1) {
+                    pos1 = value;
+                } else {
+                    pos2 = value;
+                }
+                
+                updateSimulation();
+            });
+            
+            // Slider posisi pivot
+            pivotPosSlider.addEventListener('input', function() {
+                pivotPos = parseFloat(this.value);
+                pivotPosValue.textContent = `${pivotPos.toFixed(1)} m`;
+                updateSimulation();
+            });
+            
+            // Slider sensitivitas
+            sensitivitySlider.addEventListener('input', function() {
+                sensitivity = parseFloat(this.value);
+                sensitivityValue.textContent = `${sensitivity}x`;
+                updateSimulation();
+            });
+            
+            // Toggle mistar
+            rulerToggle.addEventListener('change', function() {
+                showRuler = this.checked;
+                updateSimulation();
+            });
+            
+            // Tombol ganti massa aktif
+            switchMassBtn.addEventListener('click', function() {
+                activeMass = activeMass === 1 ? 2 : 1;
+                updateSliders();
+                updateActiveMassInfo();
+            });
+            
+            // Tombol random
+            randomBtn.addEventListener('click', function() {
+                // Pilih panjang papan acak
+                beamLength = Math.floor(Math.random() * 11) * 0.5 + 5; // 5-10 kg dengan kelipatan 0.5
+                
+                // Pilih tinggi tumpuan acak
+                pivotHeight = Math.floor(Math.random() * 21) * 0.1 + 1; // 1-3 m dengan kelipatan 0.1
+                
+                // Pilih massa acak (1-15 kg dengan kelipatan 0.5)
+                mass1 = Math.floor(Math.random() * 28) * 0.5 + 1; // 1-15 kg
+                mass2 = Math.floor(Math.random() * 28) * 0.5 + 1; // 1-15 kg
+                
+                // Pilih posisi acak pada grid (dalam batas panjang papan)
+                const halfBeam = beamLength / 2;
+                const GRID_POINTS = getGridPoints();
+                
+                const gridIndex1 = Math.floor(Math.random() * GRID_POINTS.length);
+                const gridIndex2 = Math.floor(Math.random() * GRID_POINTS.length);
+                pos1 = GRID_POINTS[gridIndex1];
+                pos2 = GRID_POINTS[gridIndex2];
+                
+                // Pastikan posisi tidak sama
+                while (pos1 === pos2) {
+                    const newIndex = Math.floor(Math.random() * GRID_POINTS.length);
+                    pos2 = GRID_POINTS[newIndex];
+                }
+                
+                // Pivot acak (dalam batas yang wajar)
+                const maxPivotPos = halfBeam - 1; // Pivot minimal 1 meter dari ujung
+                pivotPos = (Math.random() * maxPivotPos * 2) - maxPivotPos;
+                
+                updateSliders();
+                updateSimulation();
+            });
+            
+            // Tombol reset
+            resetBtn.addEventListener('click', function() {
+                beamLength = 8;
+                pivotHeight = 1.5;
+                mass1 = 2;
+                mass2 = 4;
+                pos1 = -2;
+                pos2 = 1;
+                pivotPos = 0;
+                activeMass = 1;
+                sensitivity = 3;
+                showRuler = false;
+                rulerToggle.checked = false;
+                
+                updateSliders();
+                updateActiveMassInfo();
+                updateSimulation();
+            });
+            
+            // Setup drag untuk massa
+            setupDragListeners();
+        }
+        
+        // Setup drag listeners untuk massa
+        function setupDragListeners() {
+            let isDragging = false;
+            let draggedMass = null;
+            
+            // Event delegation untuk massa (karena massa dibuat ulang)
+            simulationArea.addEventListener('mousedown', function(e) {
+                const massEl = e.target.closest('.mass');
+                if (massEl) {
+                    startDrag(e, massEl);
+                }
+            });
+            
+            simulationArea.addEventListener('touchstart', function(e) {
+                const massEl = e.target.closest('.mass');
+                if (massEl) {
+                    startDragTouch(e, massEl);
+                }
+            });
+            
+            function startDrag(e, massEl) {
+                e.preventDefault();
+                isDragging = true;
+                draggedMass = massEl;
+                
+                // Set massa ini sebagai aktif
+                activeMass = parseInt(draggedMass.dataset.mass);
+                updateSliders();
+                updateActiveMassInfo();
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', stopDrag);
+            }
+            
+            function startDragTouch(e, massEl) {
+                e.preventDefault();
+                isDragging = true;
+                draggedMass = massEl;
+                
+                // Set massa ini sebagai aktif
+                activeMass = parseInt(draggedMass.dataset.mass);
+                updateSliders();
+                updateActiveMassInfo();
+                
+                document.addEventListener('touchmove', dragTouch);
+                document.addEventListener('touchend', stopDrag);
+            }
+            
+            function drag(e) {
+                if (!isDragging || !draggedMass) return;
+                
+                const massId = parseInt(draggedMass.dataset.mass);
+                const rect = simulationArea.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                
+                // Konversi posisi pixel ke posisi dalam meter (dari tengah)
+                const percentX = (x / rect.width) * 100;
+                const halfBeam = beamLength / 2;
+                const posFromCenter = ((percentX - 50) / 50) * halfBeam;
+                
+                // Snap ke grid terdekat dan batasi agar tidak melebihi papan
+                const snappedPos = snapToGrid(posFromCenter);
+                const boundedPos = Math.max(-halfBeam, Math.min(halfBeam, snappedPos));
+                
+                // Update posisi berdasarkan massa yang didrag
+                if (massId === 1) {
+                    pos1 = boundedPos;
+                } else if (massId === 2) {
+                    pos2 = boundedPos;
+                }
+                
+                // Update slider posisi
+                posSlider.value = boundedPos;
+                posValue.textContent = `${boundedPos.toFixed(1)} m`;
+                
+                updateSimulation();
+            }
+            
+            function dragTouch(e) {
+                if (!isDragging || !draggedMass) return;
+                
+                const massId = parseInt(draggedMass.dataset.mass);
+                const rect = simulationArea.getBoundingClientRect();
+                const x = e.touches[0].clientX - rect.left;
+                
+                // Konversi posisi pixel ke posisi dalam meter (dari tengah)
+                const percentX = (x / rect.width) * 100;
+                const halfBeam = beamLength / 2;
+                const posFromCenter = ((percentX - 50) / 50) * halfBeam;
+                
+                // Snap ke grid terdekat dan batasi agar tidak melebihi papan
+                const snappedPos = snapToGrid(posFromCenter);
+                const boundedPos = Math.max(-halfBeam, Math.min(halfBeam, snappedPos));
+                
+                // Update posisi berdasarkan massa yang didrag
+                if (massId === 1) {
+                    pos1 = boundedPos;
+                } else if (massId === 2) {
+                    pos2 = boundedPos;
+                }
+                
+                // Update slider posisi
+                posSlider.value = boundedPos;
+                posValue.textContent = `${boundedPos.toFixed(1)} m`;
+                
+                updateSimulation();
+            }
+            
+            function stopDrag() {
+                isDragging = false;
+                draggedMass = null;
+                
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('touchmove', dragTouch);
+                document.removeEventListener('touchend', stopDrag);
+            }
+        }
+        
+        // ===============================
+        // MODE MISTERI
+        // ===============================
+        
+        // Variabel mode misteri
+        let mysteryStats = {
+            solved: 0,
+            total: 0,
+            lastResult: '-'
+        };
+        
+        let currentChallenge = {
+            beamLength: 8,
+            pivotHeight: 1.5,
+            pivotPos: 0,
+            mass1: 4,
+            pos1: -2.5,
+            unknownMass: true,
+            unknownPos: true,
+            solutionMass: null,
+            solutionPos: null
+        };
+        
+        // Elemen DOM mode misteri
+        const mysteryProblem = document.getElementById('mysteryProblem');
+        const mysteryMass = document.getElementById('mysteryMass');
+        const mysteryPos = document.getElementById('mysteryPos');
+        const mysteryBeamLength = document.getElementById('mysteryBeamLength');
+        const mysteryPivotHeight = document.getElementById('mysteryPivotHeight');
+        const mysteryPivotPos = document.getElementById('mysteryPivotPos');
+        const mysteryMass1 = document.getElementById('mysteryMass1');
+        const mysteryVariable = document.getElementById('mysteryVariable');
+        const guessMassInput = document.getElementById('guessMass');
+        const guessPosInput = document.getElementById('guessPos');
+        const checkSolutionBtn = document.getElementById('checkSolution');
+        const newChallengeBtn = document.getElementById('newChallenge');
+        const showHintBtn = document.getElementById('showHint');
+        const mysteryResult = document.getElementById('mysteryResult');
+        const challengesSolved = document.getElementById('challengesSolved');
+        const challengesGiven = document.getElementById('challengesGiven');
+        const successRate = document.getElementById('successRate');
+        const lastChallengeResult = document.getElementById('lastChallengeResult');
+        
+        // Inisialisasi mode misteri
+        function initMysteryMode() {
+            generateNewChallenge();
+            updateMysteryStats();
+            setupMysteryEventListeners();
+        }
+        
+        // Generate tantangan baru
+        function generateNewChallenge() {
+            // Reset hasil sebelumnya
+            mysteryResult.style.display = 'none';
+            guessMassInput.value = '';
+            guessPosInput.value = '';
+            
+            // Pilih jenis tantangan acak
+            const challengeType = Math.floor(Math.random() * 3); // 0: unknown mass, 1: unknown pos, 2: both
+            
+            // Generate parameter acak
+            currentChallenge.beamLength = Math.floor(Math.random() * 6) + 5; // 5-10 m
+            currentChallenge.pivotHeight = Math.floor(Math.random() * 21) * 0.1 + 1; // 1-3 m
+            currentChallenge.pivotPos = (Math.random() > 0.5) ? 0 : (Math.random() * 2 - 1); // Biasanya di tengah, kadang offset
+            
+            // Massa 1 dan posisi 1
+            currentChallenge.mass1 = Math.floor(Math.random() * 10) + 1; // 1-10 kg
+            const halfBeam = currentChallenge.beamLength / 2;
+            currentChallenge.pos1 = - (Math.floor(Math.random() * (halfBeam * 2 - 1)) * 0.5 + 0.5); // -0.5 sampai -(halfBeam-0.5)
+            
+            // Tentukan apa yang tidak diketahui
+            currentChallenge.unknownMass = (challengeType === 0 || challengeType === 2);
+            currentChallenge.unknownPos = (challengeType === 1 || challengeType === 2);
+            
+            // Generate solusi
+            if (currentChallenge.unknownMass && currentChallenge.unknownPos) {
+                // Keduanya tidak diketahui, pilih solusi acak yang valid
+                currentChallenge.solutionPos = Math.floor(Math.random() * (halfBeam * 2 - 1)) * 0.5 + 0.5; // 0.5 sampai halfBeam-0.5
+                currentChallenge.solutionMass = Math.abs(currentChallenge.mass1 * currentChallenge.pos1 / currentChallenge.solutionPos);
+                // Bulatkan ke 0.5 terdekat
+                currentChallenge.solutionMass = Math.round(currentChallenge.solutionMass * 2) / 2;
+                // Batasi antara 0.5 dan 15
+                currentChallenge.solutionMass = Math.max(0.5, Math.min(15, currentChallenge.solutionMass));
+            } else if (currentChallenge.unknownMass) {
+                // Hanya massa yang tidak diketahui
+                currentChallenge.solutionPos = Math.floor(Math.random() * (halfBeam * 2 - 1)) * 0.5 + 0.5;
+                currentChallenge.solutionMass = Math.abs(currentChallenge.mass1 * currentChallenge.pos1 / currentChallenge.solutionPos);
+                currentChallenge.solutionMass = Math.round(currentChallenge.solutionMass * 2) / 2;
+                currentChallenge.solutionMass = Math.max(0.5, Math.min(15, currentChallenge.solutionMass));
+            } else {
+                // Hanya posisi yang tidak diketahui
+                currentChallenge.solutionMass = Math.floor(Math.random() * 10) + 1;
+                currentChallenge.solutionPos = Math.abs(currentChallenge.mass1 * currentChallenge.pos1 / currentChallenge.solutionMass);
+                // Bulatkan ke 0.5 terdekat dan batasi
+                currentChallenge.solutionPos = Math.round(currentChallenge.solutionPos * 2) / 2;
+                currentChallenge.solutionPos = Math.max(0.5, Math.min(halfBeam - 0.5, currentChallenge.solutionPos));
+            }
+            
+            // Update tampilan tantangan
+            updateChallengeDisplay();
+            
+            // Update statistik
+            mysteryStats.total++;
+            updateMysteryStats();
+        }
+        
+        // Update tampilan tantangan
+        function updateChallengeDisplay() {
+            // Update teks masalah
+            let problemText = `<strong>Soal:</strong> Sebuah jungkat-jungkit memiliki panjang ${currentChallenge.beamLength} meter `;
+            problemText += `dengan pivot di posisi ${currentChallenge.pivotPos.toFixed(1)} meter dari tengah. `;
+            problemText += `Tinggi titik tumpu dari tanah adalah ${currentChallenge.pivotHeight.toFixed(1)} meter. `;
+            problemText += `Di sisi kiri terdapat massa ${currentChallenge.mass1} kg pada posisi ${currentChallenge.pos1.toFixed(1)} meter. `;
+            problemText += `Di sisi kanan terdapat massa `;
+            
+            if (currentChallenge.unknownMass) {
+                problemText += `<span id="mysteryMass" style="background-color: yellow; padding: 2px 5px;">?</span>`;
+            } else {
+                problemText += `<span>${currentChallenge.solutionMass}</span>`;
+            }
+            
+            problemText += ` kg pada posisi `;
+            
+            if (currentChallenge.unknownPos) {
+                problemText += `<span id="mysteryPos" style="background-color: yellow; padding: 2px 5px;">?</span>`;
+            } else {
+                problemText += `<span>${currentChallenge.solutionPos.toFixed(1)}</span>`;
+            }
+            
+            problemText += ` meter. Tentukan nilai yang tepat agar sistem seimbang!`;
+            
+            mysteryProblem.innerHTML = problemText;
+            
+            // Update statistik tantangan
+            mysteryBeamLength.textContent = `${currentChallenge.beamLength} m`;
+            mysteryPivotHeight.textContent = `${currentChallenge.pivotHeight} m`;
+            mysteryPivotPos.textContent = `${currentChallenge.pivotPos.toFixed(1)} m`;
+            mysteryMass1.textContent = `${currentChallenge.mass1} kg pada ${currentChallenge.pos1.toFixed(1)} m`;
+            
+            // Tentukan variabel misteri
+            let variableText = '';
+            if (currentChallenge.unknownMass && currentChallenge.unknownPos) {
+                variableText = 'Massa 2 dan Posisi 2';
+            } else if (currentChallenge.unknownMass) {
+                variableText = 'Massa 2';
+            } else {
+                variableText = 'Posisi 2';
+            }
+            
+            mysteryVariable.textContent = variableText;
+            
+            // Sesuaikan input field
+            guessMassInput.disabled = !currentChallenge.unknownMass;
+            guessPosInput.disabled = !currentChallenge.unknownPos;
+            
+            if (!currentChallenge.unknownMass) {
+                guessMassInput.value = currentChallenge.solutionMass;
+            }
+            
+            if (!currentChallenge.unknownPos) {
+                guessPosInput.value = currentChallenge.solutionPos.toFixed(1);
+            }
+        }
+        
+        // Update statistik mode misteri
+        function updateMysteryStats() {
+            challengesSolved.textContent = mysteryStats.solved;
+            challengesGiven.textContent = mysteryStats.total;
+            
+            const rate = mysteryStats.total > 0 ? Math.round((mysteryStats.solved / mysteryStats.total) * 100) : 0;
+            successRate.textContent = `${rate}%`;
+            
+            lastChallengeResult.textContent = mysteryStats.lastResult;
+        }
+        
+        // Setup event listeners mode misteri
+        function setupMysteryEventListeners() {
+            // Tombol periksa jawaban
+            checkSolutionBtn.addEventListener('click', checkMysterySolution);
+            
+            // Tombol tantangan baru
+            newChallengeBtn.addEventListener('click', function() {
+                generateNewChallenge();
+            });
+            
+            // Tombol petunjuk
+            showHintBtn.addEventListener('click', function() {
+                alert(`Petunjuk: Gunakan rumus kesetimbangan m₁ × d₁ = m₂ × d₂\n\nUntuk soal ini:\n${currentChallenge.mass1} kg × ${Math.abs(currentChallenge.pos1 - currentChallenge.pivotPos).toFixed(1)} m = m₂ × d₂\n\nIngat: d adalah jarak dari pivot, dan harus bernilai positif.`);
+            });
+            
+            // Enter key untuk input field
+            guessMassInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkMysterySolution();
+            });
+            
+            guessPosInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkMysterySolution();
+            });
+        }
+        
+        // Periksa solusi mode misteri
+        function checkMysterySolution() {
+            const guessMass = parseFloat(guessMassInput.value);
+            const guessPos = parseFloat(guessPosInput.value);
+            
+            // Validasi input
+            if (currentChallenge.unknownMass && (isNaN(guessMass) || guessMass <= 0)) {
+                alert('Masukkan massa yang valid (bilangan positif)');
+                return;
+            }
+            
+            if (currentChallenge.unknownPos && (isNaN(guessPos) || guessPos <= 0)) {
+                alert('Masukkan posisi yang valid (bilangan positif)');
+                return;
+            }
+            
+            // Hitung jarak dari pivot
+            const d1 = Math.abs(currentChallenge.pos1 - currentChallenge.pivotPos);
+            const d2 = currentChallenge.unknownPos ? guessPos : Math.abs(currentChallenge.solutionPos - currentChallenge.pivotPos);
+            
+            // Periksa kesetimbangan
+            const leftTorque = currentChallenge.mass1 * d1;
+            const rightTorque = (currentChallenge.unknownMass ? guessMass : currentChallenge.solutionMass) * d2;
+            
+            const tolerance = 0.1; // Toleransi kesalahan
+            const isCorrect = Math.abs(leftTorque - rightTorque) < tolerance;
+            
+            // Tampilkan hasil
+            mysteryResult.style.display = 'block';
+            
+            if (isCorrect) {
+                mysteryResult.textContent = `✅ BENAR! Sistem seimbang dengan nilai tersebut.`;
+                mysteryResult.className = 'mystery-result result-correct';
+                mysteryStats.solved++;
+                mysteryStats.lastResult = 'Benar';
+            } else {
+                mysteryResult.textContent = `❌ SALAH. Coba lagi! Perhitungan yang benar: ${currentChallenge.mass1} × ${d1.toFixed(1)} = ${(currentChallenge.unknownMass ? currentChallenge.solutionMass : guessMass)} × ${d2.toFixed(1)}`;
+                mysteryResult.className = 'mystery-result result-incorrect';
+                mysteryStats.lastResult = 'Salah';
+            }
+            
+            // Update statistik
+            updateMysteryStats();
+        }
+        
+        // ===============================
+        // INISIALISASI UMUM
+        // ===============================
+        
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', function() {
+            initSimulation();
+            initMysteryMode();
+        });
+        
+        window.addEventListener('resize', updateSimulation);
+    </script>
+</body>
+</html>

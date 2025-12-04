@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌊 Simulator Gelombang pada Tali</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c2461, #1e3799);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        /* NAVIGASI */
+        .navbar {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4fc3f7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        .nav-menu li a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-menu li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-menu li a.active {
+            background-color: rgba(79, 195, 247, 0.3);
+            border: 1px solid #4fc3f7;
+        }
+        
+        /* KONTEN UTAMA */
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        /* HALAMAN */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+        
+        .page-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: #4fc3f7;
+        }
+        
+        /* HALAMAN SIMULASI */
+        .simulation-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .wave-container {
+            flex: 3;
+            min-width: 300px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        #waveCanvas {
+            background-color: #000;
+            border-radius: 10px;
+            display: block;
+            width: 100%;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .control-panel {
+            flex: 2;
+            min-width: 300px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .control-group {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #4fc3f7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider-container {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #4a4a4a;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4fc3f7;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .value-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .current-value {
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        
+        .wave-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .wave-type-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            min-width: 80px;
+        }
+        
+        .wave-type-btn:hover {
+            background: rgba(79, 195, 247, 0.1);
+            border-color: #4fc3f7;
+        }
+        
+        .wave-type-btn.active {
+            background: rgba(79, 195, 247, 0.2);
+            border-color: #4fc3f7;
+            box-shadow: 0 0 10px rgba(79, 195, 247, 0.3);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 176, 155, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #8e2de2, #4a00e0);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.4);
+        }
+        
+        .btn-stop {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+        }
+        
+        .btn-stop:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+        }
+        
+        /* WAVE INFO */
+        .wave-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .info-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        
+        .info-unit {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        /* HALAMAN PERBANDINGAN */
+        .comparison-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .wave-comparison {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+        }
+        
+        #comparisonCanvas {
+            background-color: #000;
+            border-radius: 10px;
+            display: block;
+            width: 100%;
+            height: 300px;
+        }
+        
+        .comparison-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .comparison-waves {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .wave-legend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        /* HALAMAN KONSEP */
+        .concept-content {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            line-height: 1.6;
+        }
+        
+        .concept-section {
+            margin-bottom: 30px;
+        }
+        
+        .concept-section h3 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid rgba(79, 195, 247, 0.3);
+            padding-bottom: 8px;
+        }
+        
+        .concept-section p {
+            margin-bottom: 15px;
+        }
+        
+        .concept-section ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .concept-section li {
+            margin-bottom: 10px;
+        }
+        
+        .formula-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            border-left: 4px solid #00b09b;
+        }
+        
+        .example-box {
+            background-color: rgba(79, 195, 247, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #4fc3f7;
+        }
+        
+        /* STATUS BAR */
+        .status-bar {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-message {
+            font-size: 1rem;
+        }
+        
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .simulation-area, .comparison-area {
+                flex-direction: column;
+            }
+            
+            .comparison-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-menu {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .comparison-waves {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+        
+        /* ANIMATIONS */
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGASI -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🌊 Simulator Gelombang</div>
+            <ul class="nav-menu">
+                <li><a href="#simulasi" id="nav-simulasi" class="active">
+                    <span>🎮</span> Simulasi
+                </a></li>
+                <li><a href="#perbandingan" id="nav-perbandingan">
+                    <span>📊</span> Perbandingan
+                </a></li>
+                <li><a href="#konsep" id="nav-konsep">
+                    <span>📚</span> Konsep
+                </a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- KONTEN UTAMA -->
+    <div class="container">
+        <!-- HALAMAN SIMULASI -->
+        <div id="simulasi" class="page active">
+            <div class="page-header">
+                <h1>🎮 Simulasi Gelombang Tunggal</h1>
+                <p>Atur parameter dan lihat gelombang merambat!</p>
+            </div>
+            
+            <div class="simulation-area">
+                <div class="wave-container">
+                    <canvas id="waveCanvas" width="800" height="400"></canvas>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="control-group">
+                        <h2>⚙️ Parameter Gelombang</h2>
+                        
+                        <div class="slider-container">
+                            <label for="amplitudeSlider">Amplitudo (A):</label>
+                            <input type="range" id="amplitudeSlider" min="10" max="100" value="50" step="1">
+                            <div class="value-display">
+                                <span>10</span>
+                                <span class="current-value" id="amplitudeValue">50</span>
+                                <span>100</span>
+                            </div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="frequencySlider">Frekuensi (f):</label>
+                            <input type="range" id="frequencySlider" min="0.5" max="5" value="2" step="0.1">
+                            <div class="value-display">
+                                <span>0.5</span>
+                                <span class="current-value" id="frequencyValue">2.0</span>
+                                <span>5.0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="wavelengthSlider">Panjang Gelombang (λ):</label>
+                            <input type="range" id="wavelengthSlider" min="50" max="400" value="200" step="10">
+                            <div class="value-display">
+                                <span>50</span>
+                                <span class="current-value" id="wavelengthValue">200</span>
+                                <span>400</span>
+                            </div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="speedSlider">Kecepatan (v):</label>
+                            <input type="range" id="speedSlider" min="0.5" max="3" value="1.5" step="0.1">
+                            <div class="value-display">
+                                <span>0.5x</span>
+                                <span class="current-value" id="speedValue">1.5x</span>
+                                <span>3.0x</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h2>📊 Jenis Gelombang</h2>
+                        <div class="wave-type-selector">
+                            <button class="wave-type-btn active" data-type="sine">
+                                Sinus
+                            </button>
+                            <button class="wave-type-btn" data-type="square">
+                                Kotak
+                            </button>
+                            <button class="wave-type-btn" data-type="triangle">
+                                Segitiga
+                            </button>
+                            <button class="wave-type-btn" data-type="pulse">
+                                Pulsa
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h2>🎮 Kontrol</h2>
+                        <div class="buttons">
+                            <button id="startBtn" class="btn-primary">
+                                <span>▶️</span> Mulai
+                            </button>
+                            <button id="pauseBtn" class="btn-stop">
+                                <span>⏸️</span> Jeda
+                            </button>
+                            <button id="resetBtn" class="btn-secondary">
+                                <span>🔄</span> Reset
+                            </button>
+                            <button id="saveWaveBtn" class="btn-secondary">
+                                <span>💾</span> Simpan
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h2>📈 Informasi Gelombang</h2>
+                        <div class="wave-info">
+                            <div class="info-box">
+                                <div class="info-label">Panjang Gelombang</div>
+                                <div class="info-value" id="infoWavelength">200</div>
+                                <div class="info-unit">piksel</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">Frekuensi</div>
+                                <div class="info-value" id="infoFrequency">2.0</div>
+                                <div class="info-unit">Hz</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">Periode</div>
+                                <div class="info-value" id="infoPeriod">0.50</div>
+                                <div class="info-unit">detik</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">Kecepatan</div>
+                                <div class="info-value" id="infoSpeed">400</div>
+                                <div class="info-unit">px/detik</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="status-bar">
+                <div class="status-message" id="simulationStatus">
+                    🎯 Atur parameter dan klik "Mulai" untuk melihat gelombang merambat
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN PERBANDINGAN -->
+        <div id="perbandingan" class="page">
+            <div class="page-header">
+                <h1>📊 Perbandingan Dua Gelombang</h1>
+                <p>Bandingkan dua gelombang berbeda dalam satu grafik!</p>
+            </div>
+            
+            <div class="comparison-area">
+                <div class="wave-comparison">
+                    <canvas id="comparisonCanvas" width="800" height="300"></canvas>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="comparison-controls">
+                        <div class="control-group">
+                            <h2>🌊 Gelombang 1</h2>
+                            <div class="wave-legend">
+                                <div class="legend-color" style="background-color: #4fc3f7;"></div>
+                                <span>Gelombang 1 (Biru)</span>
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label>Amplitudo:</label>
+                                <input type="range" id="wave1Amplitude" min="10" max="100" value="50" step="1">
+                                <div class="value-display">
+                                    <span id="wave1AmplitudeValue">50</span>
+                                </div>
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label>Frekuensi:</label>
+                                <input type="range" id="wave1Frequency" min="0.5" max="5" value="2" step="0.1">
+                                <div class="value-display">
+                                    <span id="wave1FrequencyValue">2.0</span>
+                                </div>
+                            </div>
+                            
+                            <div class="wave-type-selector">
+                                <button class="wave-type-btn active" data-wave="1" data-type="sine">
+                                    Sinus
+                                </button>
+                                <button class="wave-type-btn" data-wave="1" data-type="square">
+                                    Kotak
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <h2>🌊 Gelombang 2</h2>
+                            <div class="wave-legend">
+                                <div class="legend-color" style="background-color: #ff4444;"></div>
+                                <span>Gelombang 2 (Merah)</span>
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label>Amplitudo:</label>
+                                <input type="range" id="wave2Amplitude" min="10" max="100" value="30" step="1">
+                                <div class="value-display">
+                                    <span id="wave2AmplitudeValue">30</span>
+                                </div>
+                            </div>
+                            
+                            <div class="slider-container">
+                                <label>Frekuensi:</label>
+                                <input type="range" id="wave2Frequency" min="0.5" max="5" value="3" step="0.1">
+                                <div class="value-display">
+                                    <span id="wave2FrequencyValue">3.0</span>
+                                </div>
+                            </div>
+                            
+                            <div class="wave-type-selector">
+                                <button class="wave-type-btn active" data-wave="2" data-type="sine">
+                                    Sinus
+                                </button>
+                                <button class="wave-type-btn" data-wave="2" data-type="square">
+                                    Kotak
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h2>⚙️ Kontrol Umum</h2>
+                        <div class="buttons">
+                            <button id="startComparisonBtn" class="btn-primary">
+                                <span>▶️</span> Mulai
+                            </button>
+                            <button id="pauseComparisonBtn" class="btn-stop">
+                                <span>⏸️</span> Jeda
+                            </button>
+                            <button id="resetComparisonBtn" class="btn-secondary">
+                                <span>🔄</span> Reset
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h2>📈 Perbedaan</h2>
+                        <div class="comparison-waves">
+                            <div class="info-box">
+                                <div class="info-label">Perbedaan Amplitudo</div>
+                                <div class="info-value" id="amplitudeDiff">20</div>
+                                <div class="info-unit">piksel</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">Perbedaan Frekuensi</div>
+                                <div class="info-value" id="frequencyDiff">1.0</div>
+                                <div class="info-unit">Hz</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">Gelombang 1 - Periode</div>
+                                <div class="info-value" id="wave1Period">0.50</div>
+                                <div class="info-unit">detik</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">Gelombang 2 - Periode</div>
+                                <div class="info-value" id="wave2Period">0.33</div>
+                                <div class="info-unit">detik</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="status-bar">
+                <div class="status-message" id="comparisonStatus">
+                    📊 Atur parameter kedua gelombang dan lihat perbedaannya!
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN KONSEP -->
+        <div id="konsep" class="page">
+            <div class="page-header">
+                <h1>📚 Konsep Gelombang</h1>
+                <p>Pelajari teori fisika gelombang</p>
+            </div>
+            
+            <div class="concept-content">
+                <div class="concept-section">
+                    <h3>🌊 Apa itu Gelombang?</h3>
+                    <p>Gelombang adalah gangguan yang merambat melalui medium, memindahkan energi tanpa memindahkan materi secara permanen.</p>
+                    
+                    <div class="formula-box">
+                        <strong>Persamaan Gelombang Berjalan:</strong><br>
+                        y(x,t) = A × sin(2π(x/λ - ft))
+                    </div>
+                </div>
+                
+                <div class="concept-section">
+                    <h3>📏 Parameter Gelombang</h3>
+                    <ul>
+                        <li><strong>Amplitudo (A):</strong> Simpangan maksimum dari posisi setimbang</li>
+                        <li><strong>Frekuensi (f):</strong> Jumlah gelombang yang melewati suatu titik per detik</li>
+                        <li><strong>Panjang Gelombang (λ):</strong> Jarak antara dua titik yang berfase sama</li>
+                        <li><strong>Periode (T):</strong> Waktu yang dibutuhkan untuk satu gelombang lengkap</li>
+                        <li><strong>Kecepatan (v):</strong> Laju perambatan gelombang</li>
+                    </ul>
+                </div>
+                
+                <div class="concept-section">
+                    <h3>⚡ Rumus Penting</h3>
+                    
+                    <div class="formula-box">
+                        <strong>Hubungan Frekuensi dan Periode:</strong><br>
+                        T = 1/f &nbsp; atau &nbsp; f = 1/T
+                    </div>
+                    
+                    <div class="formula-box">
+                        <strong>Kecepatan Gelombang:</strong><br>
+                        v = λ × f = λ / T
+                    </div>
+                    
+                    <div class="formula-box">
+                        <strong>Kecepatan Gelombang pada Tali:</strong><br>
+                        v = √(T/μ)<br>
+                        <small>T = tegangan tali, μ = massa per satuan panjang</small>
+                    </div>
+                </div>
+                
+                <div class="concept-section">
+                    <h3>🔄 Jenis-jenis Gelombang</h3>
+                    
+                    <div class="example-box">
+                        <strong>1. Gelombang Sinus</strong><br>
+                        Bentuk paling dasar: y = A sin(kx - ωt)<br>
+                        Contoh: Gelombang suara murni, gelombang cahaya
+                    </div>
+                    
+                    <div class="example-box">
+                        <strong>2. Gelombang Kotak</strong><br>
+                        Punya nilai konstan positif dan negatif<br>
+                        Contoh: Sinyal digital, musik synthesizer
+                    </div>
+                    
+                    <div class="example-box">
+                        <strong>3. Gelombang Segitiga</strong><br>
+                        Naik dan turun secara linear<br>
+                        Contoh: Sinyal sweep, musik elektronik
+                    </div>
+                    
+                    <div class="example-box">
+                        <strong>4. Gelombang Pulsa</strong><br>
+                        Satu gangguan tunggal yang merambat<br>
+                        Contoh: Tali dipetik, gempa bumi
+                    </div>
+                </div>
+                
+                <div class="concept-section">
+                    <h3>🎯 Prinsip Superposisi</h3>
+                    <p>Ketika dua gelombang bertemu, simpangan resultan adalah jumlah aljabar dari simpangan masing-masing gelombang.</p>
+                    
+                    <div class="formula-box">
+                        y_total(x,t) = y₁(x,t) + y₂(x,t)
+                    </div>
+                    
+                    <p>Ini menyebabkan fenomena interferensi:</p>
+                    <ul>
+                        <li><strong>Interferensi Konstruktif:</strong> Puncak bertemu puncak → amplitudo bertambah</li>
+                        <li><strong>Interferensi Destruktif:</strong> Puncak bertemu lembah → amplitudo berkurang</li>
+                    </ul>
+                </div>
+                
+                <div class="concept-section">
+                    <h3>💡 Aplikasi dalam Kehidupan</h3>
+                    <ul>
+                        <li><strong>Musik:</strong> Frekuensi menentukan nada, amplitudo menentukan volume</li>
+                        <li><strong>Komunikasi:</strong> Gelombang radio, WiFi, Bluetooth</li>
+                        <li><strong>Medis:</strong> USG, MRI, gelombang otak (EEG)</li>
+                        <li><strong>Alam:</strong> Gelombang laut, gempa bumi, suara</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Simulator Gelombang &copy; 2024 | Dibuat untuk pembelajaran fisika</p>
+    </footer>
+
+    <script>
+        // ====================
+        // STATE GLOBAL
+        // ====================
+        const STATE = {
+            // Simulasi tunggal
+            amplitude: 50,
+            frequency: 2.0,
+            wavelength: 200,
+            speed: 1.5,
+            waveType: 'sine',
+            isRunning: false,
+            animationId: null,
+            time: 0,
+            
+            // Perbandingan
+            wave1: {
+                amplitude: 50,
+                frequency: 2.0,
+                type: 'sine',
+                color: '#4fc3f7'
+            },
+            wave2: {
+                amplitude: 30,
+                frequency: 3.0,
+                type: 'sine',
+                color: '#ff4444'
+            },
+            comparisonRunning: false,
+            comparisonTime: 0,
+            comparisonAnimationId: null,
+            
+            // Saved waves for comparison
+            savedWaves: []
+        };
+
+        // ====================
+        // ELEMEN DOM
+        // ====================
+        // Halaman
+        const pages = {
+            simulasi: document.getElementById('simulasi'),
+            perbandingan: document.getElementById('perbandingan'),
+            konsep: document.getElementById('konsep')
+        };
+
+        const navLinks = {
+            simulasi: document.getElementById('nav-simulasi'),
+            perbandingan: document.getElementById('nav-perbandingan'),
+            konsep: document.getElementById('nav-konsep')
+        };
+
+        // Canvas
+        const waveCanvas = document.getElementById('waveCanvas');
+        const comparisonCanvas = document.getElementById('comparisonCanvas');
+        const waveCtx = waveCanvas.getContext('2d');
+        const comparisonCtx = comparisonCanvas.getContext('2d');
+
+        // Sliders simulasi
+        const amplitudeSlider = document.getElementById('amplitudeSlider');
+        const frequencySlider = document.getElementById('frequencySlider');
+        const wavelengthSlider = document.getElementById('wavelengthSlider');
+        const speedSlider = document.getElementById('speedSlider');
+
+        // Value displays simulasi
+        const amplitudeValue = document.getElementById('amplitudeValue');
+        const frequencyValue = document.getElementById('frequencyValue');
+        const wavelengthValue = document.getElementById('wavelengthValue');
+        const speedValue = document.getElementById('speedValue');
+
+        // Info displays simulasi
+        const infoWavelength = document.getElementById('infoWavelength');
+        const infoFrequency = document.getElementById('infoFrequency');
+        const infoPeriod = document.getElementById('infoPeriod');
+        const infoSpeed = document.getElementById('infoSpeed');
+
+        // Buttons simulasi
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const saveWaveBtn = document.getElementById('saveWaveBtn');
+
+        // Wave type buttons
+        const waveTypeBtns = document.querySelectorAll('.wave-type-btn[data-type]');
+
+        // Sliders perbandingan
+        const wave1Amplitude = document.getElementById('wave1Amplitude');
+        const wave1Frequency = document.getElementById('wave1Frequency');
+        const wave2Amplitude = document.getElementById('wave2Amplitude');
+        const wave2Frequency = document.getElementById('wave2Frequency');
+
+        // Value displays perbandingan
+        const wave1AmplitudeValue = document.getElementById('wave1AmplitudeValue');
+        const wave1FrequencyValue = document.getElementById('wave1FrequencyValue');
+        const wave2AmplitudeValue = document.getElementById('wave2AmplitudeValue');
+        const wave2FrequencyValue = document.getElementById('wave2FrequencyValue');
+
+        // Info displays perbandingan
+        const amplitudeDiff = document.getElementById('amplitudeDiff');
+        const frequencyDiff = document.getElementById('frequencyDiff');
+        const wave1Period = document.getElementById('wave1Period');
+        const wave2Period = document.getElementById('wave2Period');
+
+        // Buttons perbandingan
+        const startComparisonBtn = document.getElementById('startComparisonBtn');
+        const pauseComparisonBtn = document.getElementById('pauseComparisonBtn');
+        const resetComparisonBtn = document.getElementById('resetComparisonBtn');
+
+        // Status messages
+        const simulationStatus = document.getElementById('simulationStatus');
+        const comparisonStatus = document.getElementById('comparisonStatus');
+
+        // ====================
+        // NAVIGASI
+        // ====================
+        Object.keys(navLinks).forEach(pageId => {
+            navLinks[pageId].addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Update active nav
+                Object.values(navLinks).forEach(link => link.classList.remove('active'));
+                navLinks[pageId].classList.add('active');
+                
+                // Show active page
+                Object.values(pages).forEach(page => page.classList.remove('active'));
+                pages[pageId].classList.add('active');
+                
+                // If switching to comparison page, update comparison display
+                if (pageId === 'perbandingan') {
+                    updateComparisonInfo();
+                    drawComparison();
+                }
+            });
+        });
+
+        // ====================
+        // FUNGSI GELOMBANG
+        // ====================
+        function getWaveY(x, time, amplitude, frequency, wavelength, waveType) {
+            let waveValue;
+            
+            switch (waveType) {
+                case 'sine':
+                    waveValue = Math.sin(2 * Math.PI * (x / wavelength - frequency * time));
+                    break;
+                    
+                case 'square':
+                    const phase = 2 * Math.PI * (x / wavelength - frequency * time);
+                    waveValue = Math.sin(phase) > 0 ? 1 : -1;
+                    break;
+                    
+                case 'triangle':
+                    const phase2 = 2 * Math.PI * (x / wavelength - frequency * time);
+                    waveValue = 2 * Math.abs(2 * ((phase2 / (2 * Math.PI)) - Math.floor((phase2 / (2 * Math.PI)) + 0.5))) - 1;
+                    break;
+                    
+                case 'pulse':
+                    const pulseWidth = wavelength / 4;
+                    const pulsePos = (time * STATE.speed * 100) % (waveCanvas.width + pulseWidth * 2) - pulseWidth;
+                    if (Math.abs(x - pulsePos) < pulseWidth) {
+                        waveValue = 1;
+                    } else {
+                        waveValue = 0;
+                    }
+                    break;
+                    
+                default:
+                    waveValue = Math.sin(2 * Math.PI * (x / wavelength - frequency * time));
+            }
+            
+            return amplitude * waveValue;
+        }
+
+        // ====================
+        // SIMULASI TUNGGAL
+        // ====================
+        function initSimulation() {
+            // Event listeners untuk sliders
+            amplitudeSlider.addEventListener('input', () => {
+                STATE.amplitude = parseFloat(amplitudeSlider.value);
+                amplitudeValue.textContent = STATE.amplitude;
+                updateSimulationInfo();
+                if (!STATE.isRunning) drawWave();
+            });
+
+            frequencySlider.addEventListener('input', () => {
+                STATE.frequency = parseFloat(frequencySlider.value);
+                frequencyValue.textContent = STATE.frequency.toFixed(1);
+                updateSimulationInfo();
+                if (!STATE.isRunning) drawWave();
+            });
+
+            wavelengthSlider.addEventListener('input', () => {
+                STATE.wavelength = parseFloat(wavelengthSlider.value);
+                wavelengthValue.textContent = STATE.wavelength;
+                updateSimulationInfo();
+                if (!STATE.isRunning) drawWave();
+            });
+
+            speedSlider.addEventListener('input', () => {
+                STATE.speed = parseFloat(speedSlider.value);
+                speedValue.textContent = STATE.speed.toFixed(1) + 'x';
+            });
+
+            // Wave type buttons
+            waveTypeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    waveTypeBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    STATE.waveType = btn.dataset.type;
+                    if (!STATE.isRunning) drawWave();
+                });
+            });
+
+            // Action buttons
+            startBtn.addEventListener('click', startSimulation);
+            pauseBtn.addEventListener('click', pauseSimulation);
+            resetBtn.addEventListener('click', resetSimulation);
+            saveWaveBtn.addEventListener('click', saveWave);
+        }
+
+        function drawWave() {
+            waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+            
+            // Gambar background
+            drawWaveBackground(waveCtx, waveCanvas);
+            
+            // Gambar garis setimbang
+            drawEquilibriumLine(waveCtx, waveCanvas);
+            
+            // Gambar gelombang
+            drawSingleWave(waveCtx, waveCanvas, STATE);
+            
+            // Gambar info
+            drawWaveInfo(waveCtx, waveCanvas);
+        }
+
+        function drawSingleWave(ctx, canvas, waveState) {
+            const centerY = canvas.height / 2;
+            
+            ctx.strokeStyle = '#4fc3f7';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            
+            ctx.beginPath();
+            
+            // Gambar gelombang
+            const points = 200;
+            for (let i = 0; i <= points; i++) {
+                const x = (canvas.width / points) * i;
+                const waveY = getWaveY(x, waveState.time, waveState.amplitude, 
+                                      waveState.frequency, waveState.wavelength, 
+                                      waveState.waveType);
+                const y = centerY - waveY;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.stroke();
+        }
+
+        function drawWaveBackground(ctx, canvas) {
+            // Grid background
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            
+            // Garis vertikal
+            for (let x = 0; x <= canvas.width; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Garis horizontal
+            for (let y = 0; y <= canvas.height; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function drawEquilibriumLine(ctx, canvas) {
+            const centerY = canvas.height / 2;
+            
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+        }
+
+        function drawWaveInfo(ctx, canvas) {
+            const centerY = canvas.height / 2;
+            
+            // Gambar label
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.font = '12px Arial';
+            ctx.fillText(`Amplitudo: ${STATE.amplitude}px`, 10, 20);
+            ctx.fillText(`Frekuensi: ${STATE.frequency.toFixed(1)} Hz`, 10, 40);
+            ctx.fillText(`λ: ${STATE.wavelength}px`, 10, 60);
+            ctx.fillText(`Jenis: ${STATE.waveType}`, 10, 80);
+        }
+
+        function animateSimulation() {
+            if (!STATE.isRunning) return;
+            
+            // Update waktu
+            STATE.time += 0.02 * STATE.speed;
+            
+            // Gambar ulang
+            drawWave();
+            
+            // Lanjutkan animasi
+            STATE.animationId = requestAnimationFrame(animateSimulation);
+        }
+
+        function startSimulation() {
+            if (STATE.isRunning) return;
+            
+            STATE.isRunning = true;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            simulationStatus.textContent = '🌊 Gelombang sedang merambat...';
+            
+            animateSimulation();
+        }
+
+        function pauseSimulation() {
+            STATE.isRunning = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            simulationStatus.textContent = '⏸️ Gelombang dijeda';
+            
+            if (STATE.animationId) {
+                cancelAnimationFrame(STATE.animationId);
+                STATE.animationId = null;
+            }
+        }
+
+        function resetSimulation() {
+            pauseSimulation();
+            STATE.time = 0;
+            drawWave();
+            simulationStatus.textContent = '🔄 Gelombang direset ke posisi awal';
+        }
+
+        function saveWave() {
+            const wave = {
+                id: Date.now(),
+                amplitude: STATE.amplitude,
+                frequency: STATE.frequency,
+                wavelength: STATE.wavelength,
+                type: STATE.waveType,
+                time: new Date().toLocaleTimeString()
+            };
+            
+            STATE.savedWaves.unshift(wave);
+            if (STATE.savedWaves.length > 10) STATE.savedWaves.pop();
+            
+            simulationStatus.textContent = `💾 Gelombang disimpan! (${wave.time})`;
+            
+            // Update comparison jika ada wave tersimpan
+            if (STATE.savedWaves.length >= 2) {
+                // Otomatis set comparison dengan dua gelombang terbaru
+                const wave1 = STATE.savedWaves[0];
+                const wave2 = STATE.savedWaves[1];
+                
+                wave1Amplitude.value = wave1.amplitude;
+                wave1Frequency.value = wave1.frequency;
+                wave2Amplitude.value = wave2.amplitude;
+                wave2Frequency.value = wave2.frequency;
+                
+                updateComparisonFromSliders();
+                updateComparisonInfo();
+                
+                // Pindah ke halaman perbandingan
+                navLinks.perbandingan.click();
+                comparisonStatus.textContent = '📊 Dua gelombang terakhir ditampilkan untuk perbandingan!';
+            }
+        }
+
+        function updateSimulationInfo() {
+            infoWavelength.textContent = STATE.wavelength;
+            infoFrequency.textContent = STATE.frequency.toFixed(1);
+            
+            const period = 1 / STATE.frequency;
+            infoPeriod.textContent = period.toFixed(2);
+            
+            const waveSpeed = STATE.wavelength * STATE.frequency / 10;
+            infoSpeed.textContent = waveSpeed.toFixed(0);
+        }
+
+        // ====================
+        // PERBANDINGAN
+        // ====================
+        function initComparison() {
+            // Event listeners untuk sliders perbandingan
+            wave1Amplitude.addEventListener('input', updateComparisonFromSliders);
+            wave1Frequency.addEventListener('input', updateComparisonFromSliders);
+            wave2Amplitude.addEventListener('input', updateComparisonFromSliders);
+            wave2Frequency.addEventListener('input', updateComparisonFromSliders);
+
+            // Wave type buttons untuk perbandingan
+            document.querySelectorAll('.wave-type-btn[data-wave]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const waveNum = btn.dataset.wave;
+                    const type = btn.dataset.type;
+                    
+                    // Update active button untuk wave ini
+                    document.querySelectorAll(`.wave-type-btn[data-wave="${waveNum}"]`).forEach(b => {
+                        b.classList.remove('active');
+                    });
+                    btn.classList.add('active');
+                    
+                    // Update state
+                    if (waveNum === '1') {
+                        STATE.wave1.type = type;
+                    } else {
+                        STATE.wave2.type = type;
+                    }
+                    
+                    if (!STATE.comparisonRunning) drawComparison();
+                });
+            });
+
+            // Action buttons perbandingan
+            startComparisonBtn.addEventListener('click', startComparison);
+            pauseComparisonBtn.addEventListener('click', pauseComparison);
+            resetComparisonBtn.addEventListener('click', resetComparison);
+        }
+
+        function updateComparisonFromSliders() {
+            STATE.wave1.amplitude = parseFloat(wave1Amplitude.value);
+            STATE.wave1.frequency = parseFloat(wave1Frequency.value);
+            STATE.wave2.amplitude = parseFloat(wave2Amplitude.value);
+            STATE.wave2.frequency = parseFloat(wave2Frequency.value);
+            
+            wave1AmplitudeValue.textContent = STATE.wave1.amplitude;
+            wave1FrequencyValue.textContent = STATE.wave1.frequency.toFixed(1);
+            wave2AmplitudeValue.textContent = STATE.wave2.amplitude;
+            wave2FrequencyValue.textContent = STATE.wave2.frequency.toFixed(1);
+            
+            updateComparisonInfo();
+            
+            if (!STATE.comparisonRunning) drawComparison();
+        }
+
+        function drawComparison() {
+            comparisonCtx.clearRect(0, 0, comparisonCanvas.width, comparisonCanvas.height);
+            
+            // Gambar background
+            drawWaveBackground(comparisonCtx, comparisonCanvas);
+            
+            // Gambar garis setimbang
+            drawEquilibriumLine(comparisonCtx, comparisonCanvas);
+            
+            // Gambar kedua gelombang
+            drawComparisonWave(comparisonCtx, comparisonCanvas, STATE.wave1, STATE.comparisonTime);
+            drawComparisonWave(comparisonCtx, comparisonCanvas, STATE.wave2, STATE.comparisonTime);
+            
+            // Gambar info perbandingan
+            drawComparisonInfo(comparisonCtx, comparisonCanvas);
+        }
+
+        function drawComparisonWave(ctx, canvas, waveState, time) {
+            const centerY = canvas.height / 2;
+            const wavelength = 200; // Fixed untuk perbandingan agar fokus pada frekuensi
+            
+            ctx.strokeStyle = waveState.color;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            
+            ctx.beginPath();
+            
+            // Gambar gelombang
+            const points = 200;
+            for (let i = 0; i <= points; i++) {
+                const x = (canvas.width / points) * i;
+                const waveY = getWaveY(x, time, waveState.amplitude, 
+                                      waveState.frequency, wavelength, 
+                                      waveState.type);
+                const y = centerY - waveY;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.stroke();
+        }
+
+        function drawComparisonInfo(ctx, canvas) {
+            // Gambar legend
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.font = '14px Arial';
+            
+            // Wave 1 info
+            ctx.fillStyle = STATE.wave1.color;
+            ctx.fillText(`Gelombang 1: f=${STATE.wave1.frequency.toFixed(1)}Hz, A=${STATE.wave1.amplitude}px`, 10, 20);
+            
+            // Wave 2 info
+            ctx.fillStyle = STATE.wave2.color;
+            ctx.fillText(`Gelombang 2: f=${STATE.wave2.frequency.toFixed(1)}Hz, A=${STATE.wave2.amplitude}px`, 10, 40);
+            
+            // Resultan (jika ingin ditambahkan)
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(`Gunakan halaman konsep untuk belajar tentang superposisi gelombang!`, 10, canvas.height - 10);
+        }
+
+        function animateComparison() {
+            if (!STATE.comparisonRunning) return;
+            
+            // Update waktu
+            STATE.comparisonTime += 0.02;
+            
+            // Gambar ulang
+            drawComparison();
+            
+            // Lanjutkan animasi
+            STATE.comparisonAnimationId = requestAnimationFrame(animateComparison);
+        }
+
+        function startComparison() {
+            if (STATE.comparisonRunning) return;
+            
+            STATE.comparisonRunning = true;
+            startComparisonBtn.disabled = true;
+            pauseComparisonBtn.disabled = false;
+            comparisonStatus.textContent = '📊 Membandingkan dua gelombang...';
+            
+            animateComparison();
+        }
+
+        function pauseComparison() {
+            STATE.comparisonRunning = false;
+            startComparisonBtn.disabled = false;
+            pauseComparisonBtn.disabled = true;
+            comparisonStatus.textContent = '⏸️ Perbandingan dijeda';
+            
+            if (STATE.comparisonAnimationId) {
+                cancelAnimationFrame(STATE.comparisonAnimationId);
+                STATE.comparisonAnimationId = null;
+            }
+        }
+
+        function resetComparison() {
+            pauseComparison();
+            STATE.comparisonTime = 0;
+            drawComparison();
+            comparisonStatus.textContent = '🔄 Perbandingan direset ke posisi awal';
+        }
+
+        function updateComparisonInfo() {
+            // Update perbedaan
+            const ampDiff = Math.abs(STATE.wave1.amplitude - STATE.wave2.amplitude);
+            const freqDiff = Math.abs(STATE.wave1.frequency - STATE.wave2.frequency);
+            
+            amplitudeDiff.textContent = ampDiff;
+            frequencyDiff.textContent = freqDiff.toFixed(1);
+            
+            // Update periode
+            const period1 = 1 / STATE.wave1.frequency;
+            const period2 = 1 / STATE.wave2.frequency;
+            
+            wave1Period.textContent = period1.toFixed(2);
+            wave2Period.textContent = period2.toFixed(2);
+        }
+
+        // ====================
+        // INISIALISASI UMUM
+        // ====================
+        function init() {
+            initSimulation();
+            initComparison();
+            
+            // Draw initial states
+            drawWave();
+            drawComparison();
+            
+            // Update info displays
+            updateSimulationInfo();
+            updateComparisonInfo();
+            
+            // Set initial status
+            simulationStatus.textContent = '🎯 Atur parameter dan klik "Mulai" untuk melihat gelombang merambat';
+            comparisonStatus.textContent = '📊 Atur parameter kedua gelombang dan lihat perbedaannya!';
+        }
+
+        // ====================
+        // START APPLICATION
+        // ====================
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
